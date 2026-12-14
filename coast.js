@@ -112,9 +112,9 @@ export function tower(x,z,h){
 export function shaft(x,y,z,dx,dy,dz,width=1,p=scene){
  let v=new T.Vector3(dx,dy,dz),len=v.length(),g=new T.CylinderGeometry(.045,width,len,24,1,true)
  g.translate(0,-len/2,0)
- let m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:`
+ let m=new T.ShaderMaterial({uniforms:{strength:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,vertexShader:`
  varying float f;void main(){vec4 pos=modelViewMatrix*vec4(position,1.);f=pow(abs(dot(normalMatrix*normal,normalize(pos.xyz))),.67)*(.08+.8*uv.y);gl_Position=projectionMatrix*pos;}`,fragmentShader:`
- varying float f;void main(){gl_FragColor=vec4(.61,.85,1.,f*.32);}`})
+ uniform float strength;varying float f;void main(){gl_FragColor=vec4(.61,.85,1.,f*.32*strength);}`})
  let a=mesh(g,m,x,y,z,p)
  a.point=(v)=>a.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),v.normalize())
  a.point(v);glow(0,0,0,.97,.97,1,a);glow(0,0,0,.28,.28,1,a)
@@ -130,6 +130,22 @@ const flecks=Array.from({length:1100},()=>[rand()*36-18,rand()*15,rand()*19-13])
 dustGeo.setAttribute('position',new T.Float32BufferAttribute(flecks.flat(),3))
 const dust=put(new T.Points(dustGeo,new T.PointsMaterial({size:.023,color:0xc6eaff,opacity:.47,transparent:true,depthWrite:false})))
 const reeds=[],mist=[],chunks=[],lamps=[]
+// Rear service lane shares the road mesh. The walking lane stays level.
+export const grade=.024
+export const roadHeight=x=>-.01+grade*clamp(475-x,0,34)*smoothRamp(x)
+function smoothRamp(x){return T.MathUtils.smoothstep(x,430,441)}
+export function vehicle(name,x,z,scale=1){
+ const truck=put(actor(name),x,roadHeight(x),z)
+ truck.scale.setScalar(scale)
+ const shade=new T.MeshBasicMaterial({map:haze,color:0x020914,transparent:true,opacity:.89,depthWrite:false})
+ const patch=(u,w,d)=>{
+  const m=mesh(new T.PlaneGeometry(w,d),shade,u,.014,0,truck)
+  m.rotation.x=-Math.PI/2
+ }
+ patch(0,9,4.1)
+ for(const u of [-1.938,2.088])patch(u,1.96,3.95)
+ return truck
+}
 export function terrain(end,decorate){
  for(let start=-60;start<end+60;start+=20){
   let o=put(new T.Group()),x=start+10
@@ -143,7 +159,8 @@ export function terrain(end,decorate){
     let u=pts.getX(i)+x,z=pts.getZ(i)
     if(pts.getY(i)>0){
      const dent=sin(u*2.43+z*1.43)+sin(z*4.7-u*.8)+cos(z*8+u*4)*.33
-     pts.setY(i,.3-.018*Math.max(0,dent*.91)+(marsh?.02*sin(u*3+z*7):0))
+     const lane=T.MathUtils.smoothstep(-z,.05,.68)*T.MathUtils.smoothstep(u,195,200)
+     pts.setY(i,.3+lane*(roadHeight(u)+.01)-.018*Math.max(0,dent*.91)*(1-lane)+(marsh?.02*sin(u*3+z*7):0))
     }
    }
    ground.geometry.computeVertexNormals()
@@ -171,7 +188,7 @@ export function terrain(end,decorate){
     let grass=put(new T.Group(),0,0,0,o);reeds.push([x,grass])
     grass.add(grassPatch(start))
    }
-   if(start%40===0&&start<980){
+   if(start%40===0&&start<886){
     let a=start+3
     put(actor('relay'),a,-.26,-4,o)
     for(let j=0;j<3;j++){
@@ -180,7 +197,7 @@ export function terrain(end,decorate){
     }
     let l=glow(a,11.78,-4,1.3,1.3,.9,o);lamps.push(l)
    }
-   if(start%80===0&&start<980)tower(start+11,-42,23)
+   if(start%80===0&&start<886)tower(start+11,-42,23)
    for(let j=0;j<9;j++)block(start+rand()*20,-.8,-46-rand()*43,7,1+rand()*2,12,0x334352,0,rock)
   }
   flush(o)
@@ -225,34 +242,38 @@ const smooth=T.MathUtils.smoothstep
 function frameRoute(s,dt,snap){
  const {x,face}=s
  const span=(a,b,c,d)=>smooth(x,a,b)*(1-smooth(x,c,d))
- const opening=1-smooth(x,4,15), ridge=span(78,84,141,149)
- const sprint=span(4,15,69,81)+span(141,149,187,191)
- const climb=span(187,189,191,194)+span(670,674,676,679)
- const road=span(209,215,313,321)+span(551,558,597,603)
- const hall=span(693,703,803,812), pool=span(811,820,918,925)
- const stag=span(330,337,360,366)+span(389,394,402,407)
- const wide=span(983,993,998,1006)
- const procession=smooth(x,1004,1016)
+ const release=smooth(s.ridgeTime,8.4,11.65)
+ const opening=1-smooth(x,4,15), ridge=smooth(x,78,84)*(1-release)
+ const sprint=span(4,15,69,81)+release*(1-smooth(x,187,191))
+ const ramp=span(621,628,635,641)
+ const climb=span(187,189,191,194)+ramp
+ const road=span(209,215,313,321)+span(511,518,557,563)
+ const hall=span(653,663,763,772), pool=span(771,780,838,845)
+ const stag=span(330,337,360,366)+span(380,385,393,398)
+ const wide=span(889,893,898,906)
+ const procession=smooth(x,904,916)
  const narrow=clamp((.56-camera.aspect)/.13,0,1)
- const ambush=span(225,230,238,242)+span(278,284,291,296)+span(551,555,562,567)+span(578,582,589,594)
- const base=8.85+2*ambush+1.5*road+1.2*climb+2*hall+1.3*stag+1.1*pool+wide*6+procession*1.7
+ const ambush=span(225,230,238,242)+span(278,284,291,296)+span(511,515,522,527)+span(538,542,549,554)
+ const trucks=span(209,216,225,230)+span(254,261,271,277)+span(301,306,315,321)+span(436,442,472,480)
+ const base=8.85+7*ramp+trucks*(2.65+1.25*narrow)+2*ambush+1.5*road+1.2*climb+2*hall+1.3*stag+1.1*pool+wide*6+procession*1.7
  const distance=base+.58*sprint+.85*ridge+1.45*opening
  // A low over-the-shoulder angle compresses the chase into the narrow frame.
- const yaw=-.38+.59*opening+.54*ridge-.57*sprint+.22*climb+.27*road-.76*ambush+.16*stag+.59*pool
+ const channel=span(783,791,834,841)
+ const yaw=-.38+.16*ramp-1.65*channel+.28*trucks*(1-road)+.59*opening+.54*ridge-.57*sprint+.22*climb+.27*road-.76*ambush+.16*stag+.59*pool
  const ease=snap?1:1-Math.exp(-dt*9)
  pan+=(clamp(look.x,-.49,.49)-pan)*ease
  pitch+=(clamp(look.y,-.14,.16)-pitch)*ease
- const a=yaw+pan*(1-.72*sprint)-.07*narrow*sprint+1.23*procession
+ const a=yaw+pan*(1-.72*sprint-.86*channel)-.07*narrow*sprint+1.23*procession
  const half=distance*Math.tan(camera.fov*Math.PI/360)*camera.aspect
  facing=snap?face:facing+(face-facing)*(1-Math.exp(-dt*7))
- let offset=Math.min(half,3.9)*facing*(.33-.27*sprint-.32*opening-.14*ridge+.06*stag-.18*pool-.59*procession)
+ let offset=Math.min(half,3.9)*facing*(1-.72*trucks)*(.33+ramp*(.29-.74*smooth(x,629,635))-.27*sprint-.32*opening-.14*ridge+.06*stag-.18*pool+.24*channel-.59*procession)
  // During the swing, reserve screen space for the closest pursuer.
- if(x<82||x>=139&&x<=193){
+ if(x<82||release&&x<=193){
   const gap=Math.min(s.lead,2.85)
   const z=x<82?-.6-4.8*(1-smooth(x,0,8))+1.15*smooth(x,0,8):.55
   const rear=-gap*cos(a)-z*sin(a)
   const room=half*(1+(gap*sin(a)-z*cos(a))/distance)
-  const weight=1-smooth(x,72,82)+span(139,144,189,193)
+  const weight=1-smooth(x,72,82)+release*(1-smooth(x,189,193))
   offset+=weight*(Math.min(offset,Math.max(-.43*half,rear+.8*room))-offset)
  }
  const y=1.24+wide*1.18+stag*.43+hall*.54+climb*.38+Math.max(0,s.y-.75)*.6-.56*pool
@@ -280,12 +301,12 @@ export function view(s,dt,snap){
  wind.value=wm.uniforms.tm.value=t;where.value=x
  sky.position.x=rain.position.x=water.position.x=x
  sky.material.uniforms.time.value=t;sky.material.uniforms.dawn.value=dawn
- water.position.y=lab?.02:x>=1020?-.024:x>198?-.028:-.145
+ water.position.y=lab?.02:x>=920?-.024:x>198?-.028:-.145
  sun.position.x=x+7;sun.target.position.x=x
  scene.fog.density=lab?.031:.023-dawn*.009
  scene.fog.color.setHex(lab?0x416175:0xa5beca)
  hemi.intensity=lab?.91:1.62;fill.intensity=lab?.64:1.24
- const indoor=lab||x>700&&x<810
+ const indoor=lab||x>660&&x<770
  horizons(x,dawn,indoor)
  dust.visible=indoor
  dust.position.set(x+sin(t*.43),sin(t*.62)*.76,0)

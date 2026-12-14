@@ -7,12 +7,16 @@ canvas{display:block}
 nav{position:fixed;inset:0;z-index:2;pointer-events:none;--d:min(14vw,10vh,70px);display:none}
 @media (any-pointer:coarse){nav{display:block}}
 button,#pad,#knob{pointer-events:auto;position:absolute;border-radius:100%;background:#0f222922;border:1px solid #deffff55;width:var(--d);height:var(--d);bottom:calc(var(--y)*var(--d) + env(safe-area-inset-bottom));right:calc(var(--x)*var(--d));padding:0}
-nav.quiet [data-k=KeyC],nav.climb [data-k=Space]{border-color:#ffc466;box-shadow:0 0 20px #ffb34e99}
+nav.run #pad::after{content:'››';position:absolute;right:6%;top:24%;color:#ffe1a4;font:bold calc(var(--d)*.7)/1 system-ui;text-shadow:0 0 9px #ffba49}
+nav.run #pad,nav.quiet [data-k=KeyC],nav.climb [data-k=Space]{border-color:#ffc466;box-shadow:0 0 20px #ffb34e99}
 button:active,.down{background:#dcffff44;border-color:white}
 svg{width:53%;stroke:#eeffffbd;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;vertical-align:middle}
 #pad{left:7%;--y:.78;width:calc(var(--d)*1.85);height:calc(var(--d)*1.85);pointer-events:none}
 #knob{left:23%;top:23%;background:#d5ffff1c;pointer-events:none}
+#begin{position:fixed;inset:0;z-index:3;width:100%;height:100%;border:0;border-radius:0;background:linear-gradient(#04142122,#04142111 50%,#03101cec);color:#f1f8fa;font:500 15px system-ui;letter-spacing:.11em;padding-top:56vh}
+#begin:disabled{color:#b6d0de}
+body:has(#begin) nav{visibility:hidden}
 </style>
-<div id=veil></div><nav><div id=pad><div id=knob></div></div></nav>
+<button id=begin disabled>…</button><div id=veil></div><nav><div id=pad><div id=knob></div></div></nav>
 <script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type=module src="main.js"></script></html>

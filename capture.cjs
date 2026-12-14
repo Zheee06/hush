@@ -42,18 +42,54 @@ if(process.argv[2]==='--studio'){
 if(process.argv.includes('--controls')){
  const assert=require('node:assert/strict')
  for(const touch of [true,false]){
- const page=await b.newPage({viewport:touch?{width:360,height:640}:{width:960,height:540},hasTouch:touch})
+ const page=await b.newPage({viewport:touch?{width:390,height:844}:{width:960,height:540},hasTouch:touch})
  const errors=[]
  page.on('pageerror',e=>{console.error(e.message.slice(0,200));errors.push(e.message)})
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ // Measure the live master output and count sources started inside the gesture.
+ await page.addInitScript(()=>{
+  window.startCheck={gesture:false,sources:0,peak:0}
+  for(const e of ['click','keydown'])window.addEventListener(e,()=>{
+   startCheck.gesture=true
+   setTimeout(()=>startCheck.gesture=false,0)
+  },true)
+  const connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start=function(...args){
+   if(startCheck.gesture&&this.loop)startCheck.sources++
+   return start.apply(this,args)
+  }
+  AudioNode.prototype.connect=function(dest,...args){
+   if(dest===this.context.destination&&this.context instanceof AudioContext){
+    const meter=this.context.createAnalyser()
+    meter.fftSize=32768
+    connect.call(this,meter)
+    const pcm=new Float32Array(meter.fftSize)
+    const timer=setInterval(()=>{
+     meter.getFloatTimeDomainData(pcm)
+     for(const y of pcm)startCheck.peak=Math.max(startCheck.peak,Math.abs(y))
+     if(startCheck.peak>.001||this.context.currentTime>1){
+      startCheck.at=this.context.currentTime
+      clearInterval(timer)
+     }
+    },25)
+   }
+   return connect.call(this,dest,...args)
+  }
+ })
  await page.goto(url+'?test')
- await page.waitForFunction(()=>document.querySelector('canvas')?.dataset.moving==='false')
+ await page.waitForSelector('#begin:enabled',{timeout:90000})
+ if(touch)await page.touchscreen.tap(196,650)
  const client=await page.context().newCDPSession(page)
  const tap=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints})
- const move={x:108,y:555,id:1},jump={x:318,y:530,id:2}
+ const move={x:114,y:752,id:1},jump={x:343,y:724,id:2}
  if(touch){await tap('touchStart',[move])}
  else await page.keyboard.down('d')
- await page.waitForFunction(()=>document.querySelector('canvas').dataset.moving==='true')
+ await page.waitForFunction(()=>document.querySelector('canvas').dataset.moving==='true',null,{timeout:90000})
+ await page.waitForFunction(()=>window.startCheck.at>0)
+ const result=await page.evaluate(()=>window.startCheck)
+ console.log('Gesture audio',result)
+ assert.equal(result.sources,3)
+ assert.ok(result.peak>.001)
  if(touch)await tap('touchStart',[move,jump])
  else await page.keyboard.down('Space')
  await page.waitForFunction(()=>document.querySelector('canvas').dataset.air==='true')

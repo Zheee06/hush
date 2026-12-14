@@ -2,12 +2,42 @@
 const {chromium} = require('playwright')
 const assert = require('node:assert/strict')
 ;(async()=>{
- const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required']})
+ const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
  try{
-  const page=await browser.newPage()
+  const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('http://127.0.0.1:4173/audio-plan.json')
+  // Measure post-limiter audio independently of the software renderer's frame rate.
+  await page.evaluate(async()=>{
+   const {beginAudio,prepareIntro}=await import('./sound.js')
+   await prepareIntro()
+   const connect=AudioNode.prototype.connect
+   AudioNode.prototype.connect=function(out,...args){
+    if(out===this.context.destination&&this.context instanceof AudioContext){
+     window.meter=this.context.createAnalyser()
+     meter.fftSize=16384
+     connect.call(this,meter)
+    }
+    return connect.call(this,out,...args)
+   }
+   const button=document.createElement('button')
+   button.textContent='Tap to begin'
+   button.onclick=beginAudio
+   document.body.replaceChildren(button)
+  })
+  await page.locator('button').tap()
+  await page.waitForFunction(()=>{
+   if(!window.meter)return false
+   const data=new Float32Array(meter.fftSize)
+   meter.getFloatTimeDomainData(data)
+   if(!data.some(v=>Math.abs(v)>.001))return false
+   window.firstAudio=meter.context.currentTime
+   return true
+  },null,{timeout:6000,polling:20})
+  const first=await page.evaluate(()=>firstAudio)
+  console.log('First measured audio after tap (seconds)',first)
+  assert.ok(first<1)
   const report=await page.evaluate(async()=>{
    const {recording}=await import('./recordings.js')
    const cues=await (await fetch('audio-plan.json')).json()
@@ -54,17 +84,28 @@ const assert = require('node:assert/strict')
     }
    }
    // Drive the live mixer through a catch, rewind, both ending branches and restart.
-   const {sound}=await import('./sound.js'), {initial}=await import('./rules.js')
-   window.dispatchEvent(new Event('keydown'))
+   const {sound,master}=await import('./sound.js'), {initial}=await import('./rules.js')
+   const hot=new OfflineAudioContext(2,44100,44100)
+   const pulse=await recording(hot,'pulse')
+   const src=hot.createBufferSource(),boost=hot.createGain()
+   src.buffer=pulse.buffer
+   boost.gain.value=40
+   src.connect(boost).connect(master(hot))
+   src.start()
+   const output=await hot.startRendering()
+   let peak=0
+   for(let c=0;c<2;c++)for(const v of output.getChannelData(c))peak=Math.max(peak,Math.abs(v))
+   if(peak<.1||peak>10**(-3/20))throw Error('Limiter peak '+peak)
    const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
    await delay(90)
-   for(const [x,t,flags={},black=0] of [[0,0],[10,1,{},.94],[10,1.55,{},.4],[0,2],[230,4],[478,5,{brake:true}],[517,5.5],[722,6],[842,12],[1004,18,{headset:true}],[1020,24,{headset:true}],[0,0],[1004,18,{headset:true,silence:true}],[1020,21,{headset:true,silence:true}],[0,0]]){
-    sound({...initial(x),x,t,flags,black,conduct:18,lab:x===842,swim:x===842,v:2,step:t*7})
+   for(const [x,t,flags={},black=0] of [[0,0],[10,1,{},.94],[10,1.55,{},.4],[0,2],[230,4],[448,5,{brake:true}],[477,5.5],[682,6],[802,12],[904,18,{headset:true}],[920,24,{headset:true}],[0,0],[904,18,{headset:true,silence:true}],[920,21,{headset:true,silence:true}],[0,0]]){
+    sound({...initial(x),x,t,flags,black,conduct:18,lab:x===802,swim:x===802,v:2,step:t*7})
     await delay(160)
    }
-   return {count:cues.length,results}
+   return {count:cues.length,results,peak:20*Math.log10(peak)}
   })
   assert.deepEqual(errors,[])
+  console.log('Overdriven pulse dBFS',report.peak)
   assert.equal(report.count,69)
   assert.equal(report.results.length,44)
   const worst=report.results.sort((a,b)=>b.worst-a.worst)[0]

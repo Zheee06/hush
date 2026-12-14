@@ -3,21 +3,43 @@ import {recording} from './recordings.js'
 const cache = new Map(), beds = new Map(), active = new Set(), spoken = new Set()
 let ctx, bus, limiter, previous, generation=0, checkpoint=-1
 const cycle=6
+const loud=new Set(['pulse','pump','crash','sting','rewind','brake','roll','swell','splash','shout','bell','hit','bellow'])
+const minusSix=10**(-6/20)
+let duckUntil=0
+// Web Audio compressors have makeup gain and can overshoot during attack.
+// Follow the linked compressor with a bounded, soft knee at the output.
+export function master(context){
+ const compressor=context.createDynamicsCompressor()
+ compressor.threshold.value=-9
+ compressor.knee.value=5
+ compressor.ratio.value=12
+ compressor.attack.value=.002
+ compressor.release.value=.13
+ const ceiling=10**(-3/20),start=.55
+ const gate=context.createWaveShaper()
+ gate.curve=Float32Array.from({length:8193},(_,i)=>{
+  const x=i/4096-1
+  if(Math.abs(x)<=start)return x
+  return Math.sign(x)*(start+(ceiling-start)*Math.tanh((Math.abs(x)-start)/(ceiling-start)))
+ })
+ compressor.connect(gate).connect(context.destination)
+ return compressor
+}
 const footfalls=new Set('wood mud stone metal gravel shallow wade boots paws hoof cloth'.split(' '))
 const clamp=x=>Math.max(0,Math.min(1,x))
 const range=(x,a,b,d=8)=>clamp(1+Math.min(x-a,b-x)/d)
 const near=(x,a,d)=>clamp(1-Math.abs(x-a)/d)
-const PA=[208,323,517,638,797,992]
+const PA=[208,323,477,598,757,892]
 const groups=[
  [0,'calm strain panic heart cloth wood mud shallow wade splash effort land boots radio whistle click shout rain wind reeds wings sting rewind'],
  [67,'pant yip howl paws fence gravel'],
  [175,'idle start tyres servo bell throw hit stone drone machine hush pa1 pa2'],
  [322,'snort hoof bellow crash'],
- [390,'crate rope brake roll shore metal'],
- [459,'fork crowd lever pa3 pa4'],
- [665,'pulse drip pa5 pump gear'],
- [795,'water stroke call'],
- [915,'pa6 theme swell birds']
+ [381,'crate rope brake roll shore metal'],
+ [435,'fork crowd lever pa3 pa4'],
+ [625,'pulse drip pa5 pump gear'],
+ [755,'water stroke call'],
+ [835,'pa6 theme swell birds']
 ]
 function load(id){
  if(!cache.has(id))cache.set(id,recording(ctx,id).catch(error=>{
@@ -26,25 +48,43 @@ function load(id){
  }))
  return cache.get(id)
 }
-function unlock(){
+// Decode before showing the start button. No live context until a trusted gesture.
+const intro={rain:.16,wind:.12,hush:.115}
+const ready=new Map()
+export async function prepareIntro(){
+ const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext
+ if(!Offline)return
+ const decoder=new Offline(2,1,44100)
+ await Promise.all([...Object.keys(intro),'wings'].map(async id=>{
+  try{
+   const track=await recording(decoder,id)
+   ready.set(id,track)
+   cache.set(id,Promise.resolve(track))
+  }catch(error){console.warn('Retrying intro on start',id,error)}
+ }))
+}
+export function beginAudio(){
  if(!ctx){
   const Audio=window.AudioContext||window.webkitAudioContext
   if(!Audio)return
   ctx=new Audio()
-  limiter=ctx.createDynamicsCompressor()
-  limiter.threshold.value=-12
-  limiter.ratio.value=5
-  limiter.connect(ctx.destination)
+  limiter=master(ctx)
   resetBus()
  }
- if(ctx.state!=='running')ctx.resume().catch(()=>{})
+ ctx.resume().catch(()=>{})
+ // Schedule all three sources synchronously, including while Safari is resuming.
+ mix(intro,0)
 }
-for(const event of ['pointerdown','keydown'])window.addEventListener(event,unlock,{passive:true})
+function resume(){
+ if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})
+}
+for(const event of ['touchend','click','keydown'])window.addEventListener(event,resume,{passive:true})
 document.addEventListener('visibilitychange',()=>{
  if(ctx)(document.hidden?ctx.suspend():ctx.resume()).catch(()=>{})
 })
 function resetBus(){
  generation++
+ duckUntil=0
  const old=bus
  if(old){
   old.gain.setTargetAtTime(0,ctx.currentTime,.009)
@@ -57,7 +97,7 @@ function resetBus(){
  bus.connect(limiter)
 }
 async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
- const ticket=generation, time=ctx.currentTime, track=await load(id)
+ const ticket=generation, time=ctx.currentTime, track=ready.get(id)??await load(id)
  if(ticket!==generation||!track)return
  const {buffer,loopStart,period}=track
  if(!bed&&ctx.currentTime-time>1&&id!=='radio'&&!/^pa\d$/.test(id))return
@@ -73,6 +113,7 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
  src.playbackRate.value=rate
  let out=src
  if(/^pa\d$/.test(id)){
+  duckUntil=ctx.currentTime+buffer.duration/rate+.24
   // A small horn speaker and one return from the facing wall.
   const filter=ctx.createBiquadFilter(), echo=ctx.createDelay(), send=ctx.createGain()
   filter.type='bandpass';filter.frequency.value=1450;filter.Q.value=.68
@@ -84,7 +125,7 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
  if(pan&&ctx.createStereoPanner){
   const p=ctx.createStereoPanner();p.pan.value=pan;gain.connect(p).connect(bus)
  }else gain.connect(bus)
- gain.gain.value=bed?0:volume
+ gain.gain.value=bed?0:volume*(loud.has(id)?minusSix:1)
  if(bed){
   Object.assign(bed,{gain,src})
   gain.gain.setTargetAtTime(volume,ctx.currentTime,.08)
@@ -120,10 +161,10 @@ function mix(levels,t){
 function stepSurface(x){
  if(x<190)return x<15||x>155?'shallow':x<70?'wood':x<132?'mud':'wade'
  if(x<340)return 'gravel'
- if(x<405)return 'mud'
- if(x<520)return 'wood'
- if(x>1020)return 'shallow'
- return x>700&&x<977?'metal':'stone'
+ if(x<396)return 'mud'
+ if(x<480)return 'wood'
+ if(x>920)return 'shallow'
+ return x>660&&x<883?'metal':'stone'
 }
 export function sound(s){
  if(!ctx||ctx.state!=='running')return
@@ -158,10 +199,10 @@ export function sound(s){
   play('click',.33,-.55);play('radio',.42,-.65)
  }
  if(cross(10))play('shout',.29,-.68)
- if(cross(231)||cross(284)||cross(555)||cross(582))play('radio',.25,.58)
+ if(cross(231)||cross(284)||cross(515)||cross(542))play('radio',.25,.58)
  const chase=s.chasing&&s.started, street=range(x,198,324), fox=range(x,86,188)
  const patrol=range(x,0,74)+near(x,241,14)+near(x,295,11)
- const deer=range(x,350,406), march=range(x,514,690), hall=range(x,700,806)
+ const deer=range(x,350,397), march=range(x,474,650), hall=range(x,660,766)
  const end=!!f.headset, water=s.swim, road=Math.max(...[221,267,311].map(a=>near(x,a,21)))
  const pa=PA.findIndex(a=>Math.abs(x-a)<3)
  if(pa>=0&&!spoken.has(pa)){
@@ -173,22 +214,23 @@ export function sound(s){
   rain:indoors||end?0:.14,wind:indoors?.018:end?.045:.11,reeds:range(x,0,184)*.12,
   calm:(1-clamp(e*2))*.17,strain:(1-Math.abs(2*e-1))*.24,panic:clamp(e*2-1)*.3,
   heart:chase?.38:0,pant:fox*(.09+.03*s.alert),
-  machine:range(x,203,967)*.085,drone:range(x,205,1001)*(nearLight?.038:.115),
+  machine:range(x,203,873)*.085,drone:range(x,205,901)*(nearLight?.038:.115),
   idle:road*.23,servo:road*.19,tyres:street*.046,
-  crate:mode==='push'&&x<440&&v?.26:0,
-  crowd:end?.085:march*.17,shore:Math.max(range(x,430,498)*.12,range(x,1017,1090)*.23),
+  crate:mode==='push'&&x<416&&v?.26:0,
+  crowd:end?.085:march*.17,shore:Math.max(range(x,414,468)*.12,range(x,917,990)*.23),
   drip:indoors?.13:0,water:water?.29:0,stroke:water&&v?.37:0,
-  hush:end?0:range(x,485,1000)*(s.lab?.049:pa>=0?.11:.2),theme:end?.49:0
+  hush:end?0:range(x,0,42,22)*.115+range(x,455,900)*(s.lab?.049:pa>=0?.11:.2),theme:end?.49:0
  }
  if(end){levels.drone=0;levels.machine=0}
+ if(ctx.currentTime<duckUntil)for(const id in levels)levels[id]*=.52
  mix(levels,end?t-s.conduct:t)
  if(beat(.75)&&patrol&&x>=10)play('boots',.22*patrol,-.46)
  if(beat(9,2)&&patrol>.28&&x>12)play('radio',.17,-.55)
  if(beat(13,6)&&patrol>.55&&x>10)play('whistle',.135,-.6)
- if(beat(1.5)&&fox>.1&&v&&x>144)play('paws',fox*.19,-.57)
- if(cross(80)||cross(133.4))play('howl',.35,.82)
- if(cross(88)||cross(140)||s.alert>4&&p.alert<=4)play('yip',.37,.36)
- if(cross(17))play('wings',.42,.47)
+ if(beat(1.5)&&fox>.1&&v&&s.chasing)play('paws',fox*.19,-.57)
+ if(cross(80)||s.ridgeTime>=8.4&&p.ridgeTime<8.4)play('howl',.35,.82)
+ if(cross(88)||s.ridgeTime>=10&&p.ridgeTime<10||s.alert>4&&p.alert<=4)play('yip',.37,.36)
+ if(s.burst&&!p.burst)play('wings',.24,.47)
  if(cross(204))play('start',.32,.64)
  if(cross(218)||cross(285))play('click',.31,.36)
  if(cross(347))play('snort',.36,.43)

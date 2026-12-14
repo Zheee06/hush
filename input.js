@@ -10,6 +10,7 @@ const set=(k,v)=>{if(v&&!key[k])press[k]=true;key[k]=v}
 window.onkeydown=e=>{if(!e.repeat)set(e.code,true)}
 window.onkeyup=e=>set(e.code,false)
 window.onpointerdown=e=>{
+if(document.getElementById("begin"))return
 const k=e.target.closest('button')?.dataset.k,move=e.pointerType!='mouse'&&!k&&e.clientX<innerWidth*.46&&e.clientY>innerHeight*.52
 pointers[e.pointerId]={x:e.clientX,y:e.clientY,k,move}
 if(k)set(k,true)

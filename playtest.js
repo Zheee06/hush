@@ -2,14 +2,17 @@ import {controls} from './route-input.js'
 import {tick,initial,end} from './rules.js'
 import assert from 'node:assert/strict'
 function play(secret=false){
- let s=initial(),dt=1/60
+ let s=initial(),dt=1/60,swim=0
  for(let i=0;i<60000;i++){
   const k=controls(s,secret)
   tick(s,k,k,dt)
+  if(s.swim)swim+=dt
   if(s.black){console.log('caught',s);break}
   if(s.x>=end)break
  }
- console.log(s.t.toFixed(1),s.x,s.flags)
+ console.log(secret?'Secret':'Standard',s.t.toFixed(1),'seconds, swim',swim.toFixed(1))
+ assert.ok(swim>0&&swim<60)
+ assert.ok(s.t>=360&&s.t<=420)
  assert.equal(s.x,end)
  assert.equal(s.flags.silence,secret)
 }
@@ -51,26 +54,33 @@ for(let hz of [20,30,60,120]){
  }
  assert.ok(sprint.x>=79&&escape.x>190)
 }
+const ridge=initial(89)
+advance(ridge,8.5,{KeyC:true,KeyD:true})
+assert.ok(ridge.ridgeTime>=8.4&&!ridge.chasing)
+advance(ridge,1.55,{KeyC:true})
+assert.ok(ridge.chasing)
+advance(ridge,27,run)
+assert.ok(!ridge.black&&ridge.x>188)
 const pack=initial(133)
 pack.failures=2
 advance(pack,4,run)
-assert.equal(pack.chaserSpeed,3.68*.8)
+assert.equal(pack.chaserSpeed,3.63*.8)
 console.log('Safe reveal, automatic vaults, climb, two-failure assist and checkpoint reset passed')
-let danger=initial(864)
+let danger=initial(812)
 danger.flags={gear:true,tag:true,breach:true,hoist:true,rope:true,brake:true,crash:true,fork:true,lever:true}
 danger.t=4
 advance(danger,.5,{KeyD:true})
 assert.ok(danger.black)
 advance(danger,1.1)
-assert.equal(danger.x,864)
+assert.equal(danger.x,812)
 assert.equal(danger.echo||0,0)
 assert.ok(danger.flags.gear)
-const hall=initial(704)
+const hall=initial(664)
 hall.flags=danger.flags
-for(let a of [728,742]){
+for(let a of [688,702]){
  hall.x=a;hall.t=5.98;advance(hall,.95)
  assert.ok(hall.x<a-8)
 }
-hall.x=735;hall.t=5.98;advance(hall,1)
-assert.equal(hall.x,735)
+hall.x=695;hall.t=5.98;advance(hall,1)
+assert.equal(hall.x,695)
 console.log('Catch, recovery, checkpoint persistence, repeated pulses and cover passed')

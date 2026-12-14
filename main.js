@@ -1,4 +1,4 @@
-import {sound} from './sound.js'
+import {sound,prepareIntro,beginAudio} from './sound.js'
 import {station,lab} from './lab.js'
 import {action,yard} from './yard.js'
 import {town,decorate} from './town.js'
@@ -7,6 +7,10 @@ import {actor,pose} from './cast.js'
 import {view,scene,block,line,mesh,gate,put,flush,glow,shaft,terrain,rand} from './coast.js'
 import {key,press} from './input.js'
 import {initial,tick,end,hurdles,covers} from './rules.js'
+const begin=document.getElementById('begin')
+const capture=location.search==='?capture'
+if(capture)begin.remove()
+const introReady=capture?null:prepareIntro()
 const sin=Math.sin,cos=Math.cos,hero=put(actor('hero')),guard=put(actor('guard')),beam=shaft(0,1.4,0,4.72,-1,0,.79)
 // Above the channel the pack can be seen and heard before it descends.
 const smooth=T.MathUtils.smoothstep
@@ -50,7 +54,7 @@ for(const a of hurdles){
  for(const i of [-1,1])block(a,.49,i,.5,.044,.15,0xa6babe)
  guide(a-.18,.48,.78,.48)
 }
-for(const [x,y] of [[190,2.5],[675,3.47],[920,2.84],[967,3.15],[982,2.53]]){
+for(const [x,y] of [[190,2.5],[635,3.47],[840,2.84],[873,3.15],[888,2.53]]){
  guide(x-.09,y,.25,1.04)
  guide(x-1.09,.07,.45,.72)
 }
@@ -71,16 +75,16 @@ function pursuit(){
  for(const [i,a] of dogs.entries()){
   a.visible=x>60&&x<222
   if(!a.visible)continue
-  const approach=smooth(x,138,144)
-  const drop=smooth(x,141+i*.65,147+i*.65)
-  const watch=Math.min(141.65,Math.max(90,x+.68+8*smooth(x,126,132)))-i*1.47-s.alert*.18
+  const approach=smooth(s.ridgeTime,8.4,10.4)
+  const drop=smooth(s.ridgeTime,10+i*.17,11.68+i*.17)
+  const watch=Math.max(90,x+.68)-i*1.47-s.alert*.18
   const chase=Math.min(188.55,x-lead)-i*1.34
   const u=T.MathUtils.lerp(watch,chase,approach)
   const z=T.MathUtils.lerp(-2.76-.42*(i%2),.34-.5*(i%2),drop)
   a.position.set(u,ridgeHeight(u)*(1-drop)+.27*sin(Math.PI*drop),z)
-  const waiting=x<89||x>131&&x<138||x>=190||s.climb
+  const waiting=x<85||s.ridgeTime<8.4||x>=190||s.climb
   a.rotation.y=(1-smooth(x,87,90))*-Math.PI+(.56*sin(drop*Math.PI))
-  pose(a,t,t*14+i,waiting?0:x<144?v:s.chaserSpeed)
+  pose(a,t,t*14+i,waiting?0:s.chaserSpeed||v)
   a.b.head.rotation.y=-(.52+s.alert*.15)*(1-drop)
  }
  helpPath.visible=s.failures>=2
@@ -101,7 +105,7 @@ const buttons=document.querySelector('nav')
 function fx(dt){
  if(Math.floor(s.step/Math.PI)!=prev&&!s.y){
   prev=Math.floor(s.step/Math.PI)
-  let wet=s.x<200||s.swim||s.x>1020
+  let wet=s.x<200||s.swim||s.x>920
   let a=mesh(wet?new T.RingGeometry(.947,1,28):new T.CircleGeometry(1,12),new T.MeshBasicMaterial({color:wet?0xcceeff:0x051321,transparent:true,depthWrite:false}),s.x,s.swim?.058:.036,prev%2?.119:-.119)
   a.rotation.x=-Math.PI/2;a.wet=wet;a.life=1;footprints.push(a)
   if(wet)for(let i=0;i<8;i++){
@@ -134,7 +138,7 @@ function draw(dt,snap=false){
  town(s,hero,dogs);action(s);lab(s)
  fx(dt);view(s,dt,snap)
  const struggling=s.failures>=2
- const hint=!struggling?'':x>=79&&x<132?'quiet':x>181&&x<190?'climb':''
+ const hint=x>=85&&s.ridgeTime<8.4?'quiet':s.ridgeTime>=8.4&&s.ridgeTime<11.6?'run':struggling&&x>181&&x<190?'climb':''
  if(buttons.className!==hint)buttons.className=hint
  if(location.search=="?test"){const c=document.querySelector("canvas");c.dataset.moving=!!v;c.dataset.air=!!s.y}
  document.body.style.opacity=s.black>0?Math.max(0,1-s.black*5):1
@@ -149,9 +153,23 @@ function loop(now){
  }
  requestAnimationFrame(loop)
 }
-if(location.search=='?capture')window.frame=(x,t,flags)=>{
+if(capture)window.frame=(x,t,flags)=>{
  s=initial(x);Object.assign(s,{x,t,step:1.27,v:3.5,started:true,lead:2.35,chaserSpeed:3.64,chasing:x>=10&&x<76||x>144&&x<190,flags:JSON.parse(flags||'{}')})
- s.swim=x>820&&x<920;s.lab=x>808&&x<937;if(s.swim)s.mode="swim";if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
+ s.ridgeTime=x<85?0:x<100?(x-85)*.76:11.7;s.swim=x>780&&x<840;s.lab=x>768&&x<851;if(s.swim)s.mode="swim";if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
  return s.mode
 }
-else{draw(0,true);requestAnimationFrame(loop)}
+else{
+ draw(0,true)
+ await introReady
+ begin.textContent='Tap to begin'
+ begin.disabled=false
+ function start(){
+  beginAudio()
+  begin.remove()
+  window.removeEventListener('keydown',start)
+  last=performance.now()
+  requestAnimationFrame(loop)
+ }
+ begin.addEventListener('click',start,{once:true})
+ window.addEventListener('keydown',start)
+}

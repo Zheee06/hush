@@ -113,7 +113,7 @@ export function landscape(scene){
  })
  return (x,dawn,inside)=>{
   const blend=(a,b)=>T.MathUtils.smoothstep(x,a,b)
-  const weights=[.65,(blend(207,352)-blend(466,570))*.91,(blend(437,547)-blend(981,1035))*.89]
+  const weights=[.65,(blend(207,352)-blend(436,530))*.91,(blend(413,507)-blend(887,935))*.89]
   planes.forEach((p,i)=>{
    p.visible=!inside&&weights[i]>.005;p.position.x=x
    p.material.uniforms.weight.value=weights[i]*(1-dawn*.82)

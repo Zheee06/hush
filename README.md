@@ -10,7 +10,7 @@ Use a current WebGL2 browser with gzip DecompressionStream support. Serve the re
 
 To play locally, run `python -m http.server 4173` and open http://localhost:4173. To make an optional offline copy, run `npm ci` followed by `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures, the three coastal paintings and all 69 MP3 recordings. No external assets are required.
 
-Your first key press or touch enables sound. The first torch sweep is safe. Run right to clear the low timbers automatically. When the foxes appear on the ridge, crouch and move quietly. Once the pack gives chase, sprint to the glowing fence and hold Jump as you reach it.
+Select **Tap to begin** or press a key. The rain, wind and Hush theme start together. The first torch sweep is safe. Run right to clear the low timbers automatically. When the foxes appear on the ridge, crouch and move quietly. When you hear the howl and the glow moves to the left pad, release Crouch and sprint right. Hold Jump at the lit fence.
 
 Getting caught returns you to the last checkpoint in about a second. After two catches at the same checkpoint, pursuers slow by 20% and extra light shows the way. This help resets at the next checkpoint. Progress lasts for this play session.
 
@@ -24,9 +24,11 @@ Getting caught returns you to the last checkpoint in about a second. After two c
 | Throw at a glowing fitting | Paper dart | F |
 | Use, push, pull or conduct | Hold hand | Hold E |
 
-When the crowd falls into step, keep conducting. Watch the overhead light and take shelter before the hall flashes. In the water, watch the fans and steam. Crouch and use to lift a stone. At the far end of the beach, press Use again to restart.
+Keep conducting until the crowd forms steps at the wall. Hold Jump at the foot of the ramp. Watch the overhead light and take shelter before the hall flashes. Swim toward the amber doorway while the fans turn and the pumps vent steam. Stay still when they stop. Crouch and use to lift a stone. At the far end of the beach, press Use again to restart.
 
 ## Sound
+
+The start screen pre-decodes the opening tracks and wingbeats. The start gesture creates and resumes the live audio context and starts the three loops. During announcements the mixer lowers the background. Loud impacts, the broadcast pulse and pump hits are down 6 dB. The master compressor feeds a soft limiter with a −3 dBFS sample ceiling.
 
 The audio engine follows the simulation clock at 80 BPM, with a six-second pump and pulse cycle. It layers breath and surface sounds, triggers the PA near the speaker poles and cuts to silence before the secret ending. The six announcements use a library narrator with a bandpass filter and delayed reflection.
 
@@ -34,11 +36,11 @@ The [cue list](audio-plan.json) binds the mixer to 69 original ElevenCreative MP
 
 The 21 designated loops and the repeating finale theme use short equal-power crossfades in decoded audio. The mixer compensates for the overlap in playback speed to hold the intended period. The original MP3s remain unchanged.
 
-Run `python verify_audio.py` to check the inventory and SHA-256 hashes. The standalone build runs the same verification before embedding the MP3s. With the server and Playwright set up as below, `node audio-test.cjs` decodes the bank and checks repeated loop boundaries in Chromium at 44.1 and 48 kHz. It also exercises the mixer during rewinds, the regular ending, the silent interval and restart.
+Run `python verify_audio.py` to check the inventory and SHA-256 hashes. The standalone build runs the same verification before embedding the MP3s. With the server and Playwright set up as below, `node audio-test.cjs` decodes the bank and checks repeated loop boundaries in Chromium at 44.1 and 48 kHz. It measures the first audible samples after a browser tap, checks an overdriven pulse against the ceiling and exercises the mixer during rewinds, the regular ending, the silent interval and restart.
 
 ## Artwork and comparisons
 
-[Original models](review/before/) and [rebuilt models](review/after/) share the same camera and lighting in the Three.js studio. Each subject has a 648 × 1152 full portrait and detail shot. The [portrait playtest](screens/pursuit/) shows the revised camera at 390 × 844. The earlier [game captures](screens/) stage the action at fixed route positions at 540 × 960.
+[Original models](review/before/) and [rebuilt models](review/after/) share the same camera and lighting in the Three.js studio. Each subject has a 648 × 1152 full portrait and detail shot. The [390 × 844 playtest](screens/portrait/) covers the ridge, vehicles, human ladder and flooded lab. The earlier [game captures](screens/) stage the action at fixed route positions at 540 × 960.
 
 <img src="review/before/hero.jpg" width="23%" alt="Original coat"> <img src="review/after/hero.jpg" width="23%" alt="Rebuilt ochre coat"> <img src="review/before/fox.jpg" width="23%" alt="Original fox"> <img src="review/after/fox.jpg" width="23%" alt="Rebuilt fox">
 
@@ -49,9 +51,9 @@ The JPEGs in [assets](assets/) are the supplied source images. The material shad
 ## Build and verify
 
 - Blender 4.3 can regenerate the mesh packs with `blender -b -t 4 --python-exit-code 1 -P forge.py`. It writes near.gz, far.gz and coast.gz in assets. Serve these as raw binary files without a Content-Encoding header.
-- Run `node playtest.js` with Node 22+ to simulate both routes and test rewinds and cover. These tests exercise the rules directly.
+- Run `node playtest.js` with Node 22+ to simulate both routes and check the 6–7 minute target, swim duration, rewinds and cover. These tests exercise the rules directly.
 - For optional captures, install Playwright with `npm install --no-save playwright` and provide Chromium at /usr/bin/chromium. With the local server running, `node capture.cjs marsh,1,1.36` saves a frame using the game renderer. Arguments are name, route position and clock time.
-- With the same browser and server on port 4173, run `node portrait-test.cjs` for 360 × 640 or `node portrait-test.cjs /tmp/hush-tall --tall` for 390 × 844. The accelerated test sends touch pointer events through the controls, advances every simulation tick to the beach and renders selected moments. It checks framing and catches. It does not measure phone frame rate.
+- With the same browser and server on port 4173, run `node portrait-test.cjs` for 360 × 640 or `node portrait-test.cjs /tmp/hush-tall --tall` for 390 × 844. The accelerated test sends touch pointer events through the controls, advances every simulation tick to the beach and renders selected moments. It checks framing and catches. Use `--frames=guard,van,ladder,goal` to save fewer frames and still play to the end. It does not measure phone frame rate.
 - Run `node capture.cjs --studio before,after hero guard fox stag listener local truck hero-face guard-face fox-face stag-face listener-face local-face truck-face` to refresh the portraits.
 - From a Git checkout with the undertow tag, run `python gallery.py` to write a standalone Hush-review.html one directory above the project. Run `node capture.cjs --gallery` to check all 21 comparisons.
 - Run `node capture.cjs --controls --offline` after packaging to exercise touch and keyboard controls on the standalone document served by the same local server.
