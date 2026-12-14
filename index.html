@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="icon" href="data:,"><title>Hush</title>
+<style>
+*{touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#030a10}
+canvas{display:block}
+#veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 51% 46%,transparent 27%,#00132236 69%,#000612ae),linear-gradient(transparent 73%,#000b1688);z-index:1}
+nav{position:fixed;inset:0;z-index:2;pointer-events:none;--d:min(14vw,10vh,70px);display:none}
+@media (any-pointer:coarse){nav{display:block}}
+button,#pad,#knob{pointer-events:auto;position:absolute;border-radius:100%;background:#0f222922;border:1px solid #deffff55;width:var(--d);height:var(--d);bottom:calc(var(--y)*var(--d) + env(safe-area-inset-bottom));right:calc(var(--x)*var(--d));padding:0}
+button:active,.down{background:#dcffff44;border-color:white}
+svg{width:53%;stroke:#eeffffbd;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;vertical-align:middle}
+#pad{left:7%;--y:.78;width:calc(var(--d)*1.85);height:calc(var(--d)*1.85);pointer-events:none}
+#knob{left:23%;top:23%;background:#d5ffff1c;pointer-events:none}
+</style>
+<div id=veil></div><nav><div id=pad><div id=knob></div></div></nav>
+<script type=importmap>{"imports":{"three":"./node_modules/three/build/three.module.js","three/":"./node_modules/three/"}}</script>
+<script type=module src="main.js"></script></html>
