@@ -25,11 +25,11 @@ export function actor(name){
   cache[name]=geo
  }
  const a=new T.SkinnedMesh(cache[name],new T.MeshStandardMaterial({vertexColors:true,roughness:name=='fox'?.47:.72}))
- a.add(bones.body);a.bind(new T.Skeleton(list));a.b=bones;a.castShadow=true;a.frustumCulled=false
+ patina(a.material,name==='hero'?4:1);a.add(bones.body);a.bind(new T.Skeleton(list));a.b=bones;a.castShadow=true;a.frustumCulled=false
  return a
 }
 export function pose(a,t,phase,speed,mode='',effort=0){
- let b=a.b,S=Math.sin,C=Math.cos,m=Math.min(1,Math.abs(speed)/3.4),q=S(phase),breath=S(t*3+effort*t*3)
+ let b=a.b,S=Math.sin,C=Math.cos,m=Math.min(1,Math.abs(speed)/3.4),q=S(phase),breath=S(a.breathPhase??t*3)
  if(b.leg0){
   for(let i=0;i<4;i++){
    let u=phase+i*2.3
@@ -56,4 +56,43 @@ export function pose(a,t,phase,speed,mode='',effort=0){
   b['arm'+i].rotation.z=swim?t*5+i*Math.PI:crawl?2.44-w*.52:climb?2.55+w*.54:push?2:mode=='throw'&&i?2.22:mode=='beam'&&i?1.7:low?.55-w*.45:jump?.21-w:mode=='march'?-.04:-w*m*.85-.27*m
   b['elbow'+i].rotation.z=climb?.43:crawl?-.72:swim?.37:push?.18:low?.74:mode=='beam'&&i?.21:.13+m*(run?1.2:.65)
  }
+}
+
+// World-space patina avoids UV seams on the Blender profiles and instanced steel.
+export function patina(material,scale=1){
+ material.customProgramCacheKey=()=> 'patina-v1'
+ material.onBeforeCompile=shader=>{
+  shader.uniforms.wearScale={value:scale}
+  shader.vertexShader='varying vec3 vWear;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    vec4 wp=vec4(transformed,1.);
+    #ifdef USE_INSTANCING
+      wp=instanceMatrix*wp;
+    #endif
+    vWear=wp.xyz;
+  `)
+  shader.fragmentShader=`
+    varying vec3 vWear;
+    uniform float wearScale;
+    float speck(vec2 p){
+     vec3 p3=fract(vec3(p.xyx)*.1031);
+     p3+=dot(p3,p3.yzx+33.33);
+     return fract((p3.x+p3.y)*p3.z);
+    }
+    float layer(vec2 p){
+     vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);
+     return mix(mix(speck(i),speck(i+vec2(1,0)),u.x),mix(speck(i+vec2(0,1)),speck(i+1.),u.x),u.y);
+    }
+  `+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    vec2 st=vec2(vWear.x+.71*vWear.z,vWear.y+.31*vWear.z)*wearScale;
+    float wear=layer(st*vec2(6.,1.1))*.6+layer(st*vec2(29.,8.))*.24+speck(floor(st*100.))*.16;
+    diffuseColor.rgb*=.61+.66*wear;
+    diffuseColor.rgb*=1.-.34*smoothstep(.67,.83,wear);
+  `).replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    roughnessFactor=clamp(roughnessFactor+wear*.55-.37,.18,.98);
+  `)
+ }
+ return material
 }

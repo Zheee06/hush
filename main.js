@@ -1,3 +1,4 @@
+import {station,lab} from './lab.js'
 import {action,yard} from './yard.js'
 import {town,decorate} from './town.js'
 import * as T from 'three'
@@ -22,7 +23,7 @@ const footprints=[],puffs=[],splash=[]
 function fx(dt){
  if(Math.floor(s.step/Math.PI)!=prev&&!s.y){
   prev=Math.floor(s.step/Math.PI)
-  let wet=s.x<200||s.swim
+  let wet=s.x<200||s.swim||s.x>1020
   let a=mesh(wet?new T.RingGeometry(.947,1,28):new T.CircleGeometry(1,12),new T.MeshBasicMaterial({color:wet?0xcceeff:0x051321,transparent:true,depthWrite:false}),s.x,s.swim?.058:.036,prev%2?.119:-.119)
   a.rotation.x=-Math.PI/2;a.wet=wet;a.life=1;footprints.push(a)
   if(wet)for(let i=0;i<8;i++){
@@ -48,8 +49,9 @@ function fx(dt){
 }
 function draw(dt,snap=false){
  const {x,t,v,step,mode,effort}=s
+ hero.breathPhase=(hero.breathPhase||0)+dt*(3+effort*3)
  hero.position.set(x,s.y,0);hero.rotation.y=s.face<0?Math.PI:0
- pose(hero,t,step,v,mode,effort)
+ pose(hero,t,s.march?t*Math.PI*2/.75:step,v,mode,effort)
  guard.visible=beam.visible=x<79
  guard.position.set(x-s.lead,0,-.55)
  pose(guard,t,t*10,s.started?3.6:0,'beam')
@@ -61,22 +63,23 @@ function draw(dt,snap=false){
   pose(a,t,t*14+i,x<144?s.alert*.4:4)
  })
  s.wide=x>74&&x<90?sin((x-74)*Math.PI/16):0
- town(s,hero,dogs);action(s)
+ town(s,hero,dogs);action(s);lab(s)
  fx(dt);view(s,dt,snap)
+ if(location.search=="?test"){const c=document.querySelector("canvas");c.dataset.moving=!!v;c.dataset.air=!!s.y}
  document.body.style.opacity=s.black>0?Math.max(0,1-s.black*5):1
 }
-terrain(end,(o,x)=>{yard(o,x);return decorate(o,x)})
+terrain(end,(o,x)=>{if(station(o,x))return true;yard(o,x);return decorate(o,x)})
 function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(!document.hidden){
-  for(let rem=dt;rem>0;rem-=1/60){tick(s,key,press,Math.min(rem,1/60));for(let k in press)delete press[k]}
+  for(let rem=dt;rem>1e-6;rem-=1/60){tick(s,key,press,Math.min(rem,1/60));for(let k in press)delete press[k]}
   draw(dt)
  }
  requestAnimationFrame(loop)
 }
 if(location.search=='?capture')window.frame=(x,t,flags)=>{
  s=initial(x);Object.assign(s,{x,t,step:1.27,v:3.5,started:true,lead:3.85,chasing:x<76||x>144&&x<190,flags:JSON.parse(flags||'{}')})
- if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
+ s.swim=x>820&&x<920;s.lab=x>808&&x<937;if(s.swim)s.mode="swim";if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
  return s.mode
 }
 else{draw(0,true);requestAnimationFrame(loop)}

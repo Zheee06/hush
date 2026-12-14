@@ -95,7 +95,7 @@ export function town(s,hero,dogs){
  }
  van.visible=abs(x-267)<38
  for(let [a,g,b] of sentries){
-  let free=f.headset&&a>=997
+  let free=!!f.headset&&a>=997
   g.visible=abs(x-a)<28||free
   if(!g.visible){b.visible=false;continue}
   let away=a==241&&f.bell
@@ -111,10 +111,10 @@ export function town(s,hero,dogs){
   let [start,a,y,z]=s.dart,u=1-s.throwing/.44
   dart.position.set(start+(a-start)*u,1.3+(y-1.3)*u+sin(u*Math.PI),z*u)
  }
- fork.visible=!f.fork||s.march
+ fork.visible=!f.fork||!!s.march
  fork.position.set(f.fork?x+.46:540,f.fork?1.23:1,.27)
  note.visible=!f.fork
- const free=f.headset,building=f.ladder&&x<680&&x>660
+ const free=!!f.headset,building=f.ladder&&x<680&&x>660
  crowd.forEach((a,i)=>{
   a.visible=x>509&&x<706||free
   if(!a.visible)return
@@ -127,11 +127,11 @@ export function town(s,hero,dogs){
  })
  handle.visible=!f.lever;lever.rotation.z=f.lever?1.58:Math.min(1.5,(s.pull||0)*.65)
  door.position.y=f.lever?5:0;stack.visible=!f.ladder
- rings.visible=abs(x-1004)<50; rings.rotation.y=sin(t*.41)*.64;rings.rotation.z=t*.23
+ rings.visible=!f.silence&&abs(x-1004)<50; rings.rotation.y=sin(t*.41)*.64;rings.rotation.z=t*.23
  signal.visible=!free
  if(!free)headset.position.set(1004,1.46,-.46)
  if(free){
-  headset.position.copy(hero.b.head.getWorldPosition(new T.Vector3()));headset.position.y+=.14
+  if(!f.silence)headset.position.copy(hero.b.head.getWorldPosition(new T.Vector3()));if(!f.silence)headset.position.y+=.14
   dogs.forEach((a,i)=>{a.visible=true;a.position.set(x-1.46-i*1.52,0,.84);pose(a,t,t*12+i,s.v)})
  }
  if(x>978)s.wide=Math.min(1,(x-978)/19)

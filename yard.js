@@ -72,7 +72,7 @@ flush()
 const wave=glow(0,2,.33,5,21)
 export function action(s){
  let {x,t,flags:f}=s
- stag.visible=x>332&&x<425||f.headset
+ stag.visible=x>332&&x<425||!!f.headset
  if(stag.visible){
   let charge=s.charge||0
   stag.position.set(f.headset?x-6:f.breach?404:f.tag?Math.max(359,x-3)+charge*charge*2.41:359,0,f.tag?-1.4:-.12)

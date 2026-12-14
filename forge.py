@@ -131,6 +131,23 @@ for y in [7,9.5,11]:
 box(slate,0,2.6,.23,.56,.94,.27)
 for i in range(6):box(ink,0,2.44+i*.061,.372,.37,.023,.018)
 # additions
+model('listener')
+for i in range(19):
+    r=.255*(1-i/20)**.63
+    joint('link'+str(i),'body' if not i else 'link'+str(i-1),-.248 if i else 0,0,0)
+    oval('96b6bc' if i else 'c0d4d4',0,0,0,.373,r,r*.765)
+    rod('739899',(.126,r*.6,0),(-.232,r*1.46,0),.064,.012)
+    if i==0:
+        for j in [-1,1]:
+            rod('a8c9cd',(.239,0,j*.12),(.946,.216,j*.26),.022,.003)
+            for k in range(4):rod('536677',(.124-.061*k,.039,j*.188),(.062-.061*k,-.078,j*.16),.014)
+model('pump')
+rod(slate,(0,0,0),(0,9,0),1.17,None,24)
+for y in [0,1.2,1.43,4.1,5,7,7.24,9]:
+    rod('495764',(0,y,0),(0,y+.14,0),1.347,None,24)
+    for i in range(16):rod(ink,(1.23*cos(i*pi/8),y-.04,1.23*sin(i*pi/8)),(1.23*cos(i*pi/8),y+.196,1.23*sin(i*pi/8)),.045)
+for s in [-1,1]:rod(ink,(s*.94,0,.92),(s*.94,8,.92),.124)
+for j in range(12):box(ink,0,1.92+j*.15,1.164,.7,.067,.038)
 model('stag')
 fur='485660'
 oval(fur,0,1.53,0,1.16,.504,.386,16)

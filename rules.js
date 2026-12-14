@@ -1,4 +1,5 @@
-export const end=1090,checks=[0,79,133,191,233,255,280,303,326,366,403,434,463,507,544,579,604,628,680,704,752,808,830,915,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8],[360,"tag",2.91,.34],[453,"rope",3.48,0]]
+export const end=1090,checks=[0,79,133,191,233,255,280,303,326,366,403,434,463,507,544,579,604,628,680,704,752,808,832,864,896,923,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8],[360,"tag",2.91,.34],[453,"rope",3.48,0],[818,"gear",2.3,-.4]]
+export const stones=[81,383,939]
 export const covers=[718,735,752,769,786,803]
 export function initial(x=0){
  return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,alert:0,lead:5.3,climb:0,black:0,flags:{},mode:''}
@@ -8,17 +9,21 @@ export function tick(s,k,p,d){
  s.t+=d
  if(s.black>0){
   s.black-=d
-  if(s.black<=0)Object.assign(s,initial(s.cp),{flags:s.flags,t:s.t})
+  if(s.black<=0){
+   const saved={...initial(s.cp),flags:s.flags,t:s.t}
+   for(const k in s)delete s[k]
+   Object.assign(s,saved)
+  }
   return
  }
  let x=s.x,dir=k.axis||Number(!!(k.KeyD||k.ArrowRight))-Number(!!(k.KeyA||k.ArrowLeft)),low=k.KeyC||k.ArrowDown,run=!low&&!(k.ShiftLeft||k.ShiftRight)
  const jump=k.Space||k.ArrowUp,near=(a,r=2)=>abs(a-x)<r,fail=()=>s.black=.94
  if(dir||jump)s.started=true
- let v=dir*(low?1.12:run?3.64:1.76),mode=low?'low':''
+ let v=dir*(low?1.12:run?(x>=190&&x<700||x>=920?3.02:3.64):1.76),mode=low?'low':''
  if(dir)s.face=Math.sign(dir)
  s.chasing=x<76||x>=144&&x<190
  if(x<76&&s.started){
-  s.lead=Math.min(5.4,s.lead+d*(v-3.62))
+  s.lead=Math.min(5.4,s.lead+d*((s.blocked?0:v)-3.62))
   if(s.lead<2.1)fail()
  }
  if(x>=85&&x<132){
@@ -26,8 +31,8 @@ export function tick(s,k,p,d){
   if(s.alert>7&&x>100)fail()
  }
  if(x>=132&&x<144)s.lead=5.3
- if(x>=144&&x<190&&!s.climb){
-  s.lead=Math.min(7,s.lead+d*(v-3.87))
+ if(x>=144&&x<190&&!s.climb&&!(jump&&x>=188.75)){
+  s.lead=Math.min(7,s.lead+d*((s.blocked?0:v)-3.87))
   if(s.lead<1.65)fail()
  }
  let limit=end,wall=190,height=2.6
@@ -55,6 +60,21 @@ export function tick(s,k,p,d){
  if(!f.bell&&near(241,3.2)&&(abs(v)>2||near(241,1.49)))fail()
  if(near(295,5)&&abs(v)>2)fail()
  // yard
+ for(let a of stones)if(near(a,1.61)&&low&&use)f[a]=true
+ s.lab=x>808&&x<937
+ s.swim=x>820&&x<920&&!s.climb
+ s.roar=(s.t%6)<3.74
+ if(!f.gear)limit=Math.min(limit,818)
+ if(s.swim){
+  mode='swim';v=dir*1.92
+  if(x>832){
+   s.echo=Math.max(0,(s.echo||0)+d*(!s.roar&&v?1:-1.25))
+   if(s.echo>.44)fail()
+  }
+ }
+ if(x>=900&&x<920){wall=920;height=2.79}
+ if(x>941&&x<967){wall=967;height=3.15}
+ if(x>970&&x<982){wall=982;height=2.48}
  if(!f.tag)limit=Math.min(limit,361)
  if(f.tag&&x>394&&!f.breach){
   s.charge=(s.charge||0)+d
@@ -85,7 +105,7 @@ export function tick(s,k,p,d){
    s.stun=.69;s.back=Math.max(s.cp,x-10)
   }
   if(s.stun>0){
-   v=-Math.min((x-s.back)/d,17);s.stun-=d;mode='stumble'
+   v=-Math.min((x-s.back)/d,17);s.stun=Math.max(0,s.stun-d);mode='stumble'
   }
  }
  if(near(540)&&use)f.fork=true
@@ -108,7 +128,7 @@ export function tick(s,k,p,d){
  }
  if(!f.headset){
   limit=Math.min(limit,1004)
-  if(near(1004)&&hit){f.headset=true;s.conduct=s.t}
+  if(near(1004)&&use){f.headset=true;f.silence=stones.every(a=>f[a]);s.conduct=s.t}
  }else{
   s.dawn=Math.min(1,(s.t-(s.conduct??0))*.15)
   if(x>=end-.1&&hit){for(let a in s)delete s[a];Object.assign(s,initial());return}
@@ -125,14 +145,16 @@ export function tick(s,k,p,d){
   if(u===1)s.climb=0
  }else{
   if((p.Space||p.ArrowUp)&&s.y===0&&!low&&!s.swim)s.dy=5.6
-  s.dy-=d*13;s.y=Math.max(0,s.y+d*s.dy)
+  s.dy=Math.max(-8,s.dy-d*13);s.y=Math.max(0,s.y+d*s.dy)
   if(s.y)mode='jump'
   for(let a of [28,49,63,158,178]){
    if(x<a-.32&&x+v*d>=a-.32&&s.y<.38)limit=Math.min(limit,a-.321)
   }
   s.x=Math.min(limit,Math.max(s.cp,x+v*d))
+  s.blocked=abs(s.x-x)<.00001&&dir>0
   if(abs(s.x-x)<.00001)v=0
  }
+ if(s.blocked&&x>200&&!mode&&s.effort>.66)mode='stumble'
  s.v=v;s.mode=mode
  s.step+=d*(s.climb?9:abs(v)*2.83+(v?1:0))
  s.effort=Math.max(0,Math.min(1,s.effort+(abs(v)>2?.12:-.26)*d))

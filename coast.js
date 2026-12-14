@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
-import {actor} from './cast.js'
+import {actor,patina} from './cast.js'
 import {look} from './input.js'
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.1,180),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 document.body.append(R.domElement)
@@ -56,7 +56,7 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}))
 sky.castShadow=false
-const cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,7),rock=new T.DodecahedronGeometry(),batches=new Map()
+const twigs=new T.CylinderGeometry(1,1,1,3,1,true),cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,7),rock=new T.DodecahedronGeometry(),batches=new Map()
 export function block(x,y,z,w,h,d,c=0x293845,rz=0,g=cube,rx=0,ry=0){
  if(!batches.has(g))batches.set(g,[])
  batches.get(g).push([new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(w,h,d)),new T.Color(c)])
@@ -68,9 +68,23 @@ export function line(x,y,z,X,Y,Z,r=.03,c=0x162533){
 }
 export function flush(group){
  for(let [g,items] of batches){
-  const o=put(new T.InstancedMesh(g,new T.MeshStandardMaterial({roughness:.63,metalness:.12}),items.length),0,0,0,group)
+  const o=put(new T.InstancedMesh(g,patina(new T.MeshStandardMaterial({roughness:.63,metalness:.12})),items.length),0,0,0,group)
   items.forEach(([m,c],i)=>{o.setMatrixAt(i,m);o.setColorAt(i,c)})
-  o.castShadow=o.receiveShadow=true
+  o.castShadow=o.receiveShadow=g!==twigs
+  if(g===twigs){
+   const pts=[],cols=[]
+   for(let [m,c] of items){
+    for(let y of [-.5,.5]){
+     pts.push(...new T.Vector3(0,y,0).applyMatrix4(m).toArray())
+     cols.push(...c.toArray())
+    }
+   }
+   let geo=new T.BufferGeometry()
+   geo.setAttribute("position",new T.Float32BufferAttribute(pts,3))
+   geo.setAttribute("color",new T.Float32BufferAttribute(cols,3))
+   const proxy=put(new T.LineSegments(geo,new T.LineBasicMaterial({vertexColors:true})),0,0,0,group)
+   proxy.visible=false;o.proxy=proxy
+  }
  }
  batches.clear()
 }
@@ -104,11 +118,15 @@ export function shaft(x,y,z,dx,dy,dz,width=1,p=scene){
  a.point(v);glow(0,0,0,.97,.97,1,a);glow(0,0,0,.28,.28,1,a)
  return a
 }
-const water=put(new Reflector(new T.PlaneGeometry(180,110),{textureWidth:384,textureHeight:384,color:0x677985,clipBias:.002}),0,-.18,-15)
+const water=put(new Reflector(new T.PlaneGeometry(180,110),{multisample:0,textureWidth:448,textureHeight:448,color:0x677985,clipBias:.002}),0,-.18,-15)
 water.rotation.x=-Math.PI/2
 const wm=water.material
 wm.uniforms.tm={value:0};wm.uniforms.grain={value:noise}
 wm.fragmentShader='uniform float tm;uniform sampler2D grain;\n'+wm.fragmentShader.replace('texture2DProj( tDiffuse, vUv )',`texture2DProj(tDiffuse,vUv+vec4(.002,.019,0.,0.)*vUv.w*(texture2D(grain,vUv.xy/vUv.w*vec2(1.,5.)+tm*.013).x-.67))`)
+const dustGeo=new T.BufferGeometry()
+const flecks=Array.from({length:1100},()=>[rand()*36-18,rand()*15,rand()*19-13])
+dustGeo.setAttribute('position',new T.Float32BufferAttribute(flecks.flat(),3))
+const dust=put(new T.Points(dustGeo,new T.PointsMaterial({size:.023,color:0xc6eaff,opacity:.47,transparent:true,depthWrite:false})))
 const reeds=[],mist=[],chunks=[],lamps=[]
 export function terrain(end,decorate){
  for(let start=-60;start<end+60;start+=20){
@@ -117,7 +135,16 @@ export function terrain(end,decorate){
   let marsh=x<200,board=marsh&&[30,50,110,170].includes(x)
   if(!decorate?.(o,x)){
    let mat=new T.MeshStandardMaterial({map:noise,bumpMap:noise,bumpScale:.07,color:marsh?0x344445:0x4d5b62,roughness:.36,metalness:.19})
-   let ground=mesh(new T.BoxGeometry(20,.6,marsh?3.4:11),mat,x,board?-.71:-.31,0,o)
+   let ground=mesh(new T.BoxGeometry(20,.6,marsh?3.4:11,64,1,16),mat,x,board?-.71:-.31,0,o)
+   const pts=ground.geometry.attributes.position
+   for(let i=0;i<pts.count;i++){
+    let u=pts.getX(i)+x,z=pts.getZ(i)
+    if(pts.getY(i)>0){
+     const dent=sin(u*2.43+z*1.43)+sin(z*4.7-u*.8)+cos(z*8+u*4)*.33
+     pts.setY(i,.3-.018*Math.max(0,dent*.91)+(marsh?.02*sin(u*3+z*7):0))
+    }
+   }
+   ground.geometry.computeVertexNormals()
    if(board){
     for(let i=0;i<60;i++){
      let a=start+i/3
@@ -188,28 +215,52 @@ const rain=put(new T.LineSegments(rg,new T.ShaderMaterial({uniforms:{wind},trans
  uniform float wind;void main(){vec3 p=position;p.y=mod(p.y-wind*12.,25.);p.x=mod(p.x+22.+wind*2.,44.)-22.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(.71,.85,.94,.135);}'})))
 rain.frustumCulled=false
 let avg=.02,count=0
+const reflect=water.onBeforeRender
+water.onBeforeRender=function(...args){
+ if(quality>.95||count%2===0)reflect.apply(this,args)
+}
 export function view(s,dt,snap){
  let {x,t,chasing,lab,dawn=0}=s
  if(!snap){
   avg=avg*.965+dt*.035
-  if(++count%100==0&&avg>.034&&quality>.68){quality*=.83;onresize();R.shadowMap.enabled=quality>.77}
+  if(++count%48===0){
+   let next=quality
+   if(avg>.034&&quality>.66)next=Math.max(.65,quality*.81)
+   if(avg<.021&&quality<Math.min(1.48,devicePixelRatio))next=Math.min(quality*1.12,devicePixelRatio)
+   if(next!==quality){quality=next;onresize();R.shadowMap.enabled=quality>.76;rg.setDrawRange(0,quality<.9?1700:4600)}
+  }
  }
  wind.value=wm.uniforms.tm.value=t;where.value=x
  sky.position.x=rain.position.x=water.position.x=x
  sky.material.uniforms.time.value=t;sky.material.uniforms.dawn.value=dawn
  water.position.y=lab?.02:x>=1020?-.024:x>198?-.028:-.145
  sun.position.x=x+7;sun.target.position.x=x
- scene.fog.density=lab?.047:.023-dawn*.009
- rain.visible=!lab&&dawn<.4
- for(let [a,o] of chunks)o.visible=Math.abs(a-x)<(quality<.8?50:86)
+ scene.fog.density=lab?.031:.023-dawn*.009
+ scene.fog.color.setHex(lab?0x416175:0xa5beca)
+ hemi.intensity=lab?.91:1.62;fill.intensity=lab?.64:1.24
+ const indoor=lab||x>700&&x<810
+ dust.visible=indoor
+ dust.position.set(x+sin(t*.43),sin(t*.62)*.76,0)
+ rain.visible=!indoor&&dawn<.4
+ for(let [a,o] of chunks){
+  let distance=Math.abs(a-x)
+  o.visible=distance<(quality<.8?45:68)
+  if(!o.visible)continue
+  for(let obj of o.children){
+   const proxy=obj.proxy
+   if(proxy){obj.visible=distance<(quality<.95?12:27);proxy.visible=!obj.visible}
+   if(obj.isSkinnedMesh)obj.visible=distance<36
+  }
+ }
  for(let [a,o] of reeds)o.visible=Math.abs(a-x)<30
  for(let l of lamps)l.material.opacity=.48+.37*sin(t*2.094)
- mist.forEach((a,i)=>{a.position.set((i*23+t*.82-x%70+700)%70-35+x,.37+sin(t*.32+i)*.42+i%4*.54,-2-i%11*2);a.visible=!lab})
+ mist.forEach((a,i)=>{a.position.set((i*23+t*.82-x%70+700)%70-35+x,.37+sin(t*.32+i)*.42+i%4*.54,-2-i%11*2);a.visible=!indoor})
  const f=snap?1:1-Math.exp(-dt*2.7),wide=s.wide||0
  let dist=(chasing?22:17)+wide*10+Math.max(0,.56-camera.aspect)*20
  if(camera.aspect>1)dist*=.72
- let swing=chasing?-4.3:2.65
+ const reveal=x<12?Math.max(0,1-x/12):0
+ let swing=chasing?-4.3+reveal*5.4:lab?-2:2.65
  camera.position.lerp(new T.Vector3(x+swing+clamp(look.x*16,-5,5), (chasing?2.22:3.94)+wide*2.7+clamp(look.y*12,-2,4),dist),f)
- camera.lookAt(x+(chasing?-1.18:1.32),1.94+wide*.81,0)
+ camera.lookAt(x+(chasing?-1.18:lab?-1.6:1.32),1.94+wide*.81,0)
  R.render(scene,camera)
 }
