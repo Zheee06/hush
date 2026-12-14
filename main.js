@@ -1,3 +1,4 @@
+import {action,yard} from './yard.js'
 import {town,decorate} from './town.js'
 import * as T from 'three'
 import {actor,pose} from './cast.js'
@@ -60,11 +61,11 @@ function draw(dt,snap=false){
   pose(a,t,t*14+i,x<144?s.alert*.4:4)
  })
  s.wide=x>74&&x<90?sin((x-74)*Math.PI/16):0
- town(s,hero,dogs)
+ town(s,hero,dogs);action(s)
  fx(dt);view(s,dt,snap)
  document.body.style.opacity=s.black>0?Math.max(0,1-s.black*5):1
 }
-terrain(end,decorate)
+terrain(end,(o,x)=>{yard(o,x);return decorate(o,x)})
 function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(!document.hidden){

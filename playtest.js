@@ -10,6 +10,9 @@ function play(secret=false){
   if(x>259&&x<259.08&&(t*.83+267)%(2*Math.PI)<5.7)k.KeyD=false
   if(x>269&&x<269.03&&(t*.83+267)%(2*Math.PI)<4)k.KeyD=false
   // extra
+  p.KeyF ||= x>355&&x<360||x>448&&x<453
+  k.KeyE ||= x>419.5&&x<429||x>476&&x<479
+  if(x>717&&x<805&&(x-718+17)%17<.07&&t%6>.4)k.KeyD=false
   tick(s,k,p,dt)
   if(s.black){console.log('caught',s);break}
   if(s.x>=end)break

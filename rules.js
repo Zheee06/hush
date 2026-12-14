@@ -1,4 +1,5 @@
-export const end=1090,checks=[0,79,133,191,233,255,280,303,326,400,480,544,579,604,628,680,752,830,915,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8]]
+export const end=1090,checks=[0,79,133,191,233,255,280,303,326,366,403,434,463,507,544,579,604,628,680,704,752,808,830,915,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8],[360,"tag",2.91,.34],[453,"rope",3.48,0]]
+export const covers=[718,735,752,769,786,803]
 export function initial(x=0){
  return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,alert:0,lead:5.3,climb:0,black:0,flags:{},mode:''}
 }
@@ -53,6 +54,40 @@ export function tick(s,k,p,d){
  }
  if(!f.bell&&near(241,3.2)&&(abs(v)>2||near(241,1.49)))fail()
  if(near(295,5)&&abs(v)>2)fail()
+ // yard
+ if(!f.tag)limit=Math.min(limit,361)
+ if(f.tag&&x>394&&!f.breach){
+  s.charge=(s.charge||0)+d
+  if(s.charge>2)f.breach=true
+ }
+ if(!f.breach)limit=Math.min(limit,397)
+ if(!f.hoist){
+  s.crate??=421
+  if(near(s.crate,1.74)&&use){
+   v=dir*1.07;mode='push';s.face=1
+   s.crate=Math.max(420,Math.min(428,s.crate+v*d))
+  }
+  limit=Math.min(limit,s.crate-1.04)
+  if(s.crate>=427.8)f.hoist=true
+ }
+ if(!f.rope)limit=Math.min(limit,453)
+ if(!f.brake)limit=Math.min(limit,478)
+ if(near(478,2.5)&&use)f.brake=true
+ if(f.brake&&!f.crash){
+  s.roll=(s.roll||0)+d
+  if(s.roll>4.8)f.crash=true
+  limit=Math.min(limit,480+s.roll*s.roll*.73)
+ }
+ if(!f.crash)limit=Math.min(limit,498)
+ if(x>701&&x<807){
+  s.pulse=(s.t%6)/6
+  if(x>721&&s.t%6<d&&!s.stun&&!covers.some(a=>near(a,1.65))){
+   s.stun=.69;s.back=Math.max(s.cp,x-10)
+  }
+  if(s.stun>0){
+   v=-Math.min((x-s.back)/d,17);s.stun-=d;mode='stumble'
+  }
+ }
  if(near(540)&&use)f.fork=true
  if(!f.fork)limit=Math.min(limit,541)
  s.march=f.fork&&use&&x<700

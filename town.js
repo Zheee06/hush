@@ -54,7 +54,7 @@ const sentries=[241,295,566,593,997,1013].map(a=>{
  return [a,g,shaft(0,0,0,-4,-1.2,1.64,.87)]
 })
 const marks=targets.map(([a,id,y,z])=>{
- line(a,0,z,a,y,z,.051)
+ if(id!='tag')line(a,0,z,a,y,z,.051)
  if(id=='bell')block(a,y-.14,z,.34,.32,.34,0xaabbc1,0,new T.CylinderGeometry(.57,1,1,14))
  return [id,mark(a,y,z+.18)]
 })
@@ -105,7 +105,7 @@ export function town(s,hero,dogs){
   b.visible=!free;b.position.set(g.position.x-.76,1.34,-1.85)
   b.point(new T.Vector3(-3,-1+sin(t*2)*.49,away?-4:2.14))
  }
- for(let [id,a] of marks){a.visible=!f[id]&&abs(x-a.position.x)<23;a.scale.setScalar(1+.24*sin(t*4))}
+ for(let [id,a] of marks){a.visible=id!='tag'&&!f[id]&&abs(x-a.position.x)<23;a.scale.setScalar(1+.24*sin(t*4))}
  dart.visible=s.throwing>0
  if(dart.visible){
   let [start,a,y,z]=s.dart,u=1-s.throwing/.44
