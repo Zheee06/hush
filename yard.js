@@ -50,6 +50,10 @@ export function yard(o,x){
  }
 }
 const stag=put(actor('stag')),tag=mark(-.18,.296,.46,stag.b.head)
+const stagMist=glow(342,2.8,-8.6,14,7,.5)
+const rise=new T.DodecahedronGeometry(1,1)
+for(let i=0;i<9;i++)block(340+i*1.56,-.42,-6.8,3,1.45-i*.13,2.05,0x384b5c,0,rise)
+flush()
 const field=gate(400),harbour=gate(501,3.13),lift=gate(431),crate=put(new T.Group()),lorry=put(actor('truck')),cord=put(new T.Group(),453)
 block(0,.74,0,1.51,1.45,1.51,0x4b5256)
 for(let i of [-1,1]){
@@ -70,14 +74,27 @@ for(let a of covers){
 }
 flush()
 const wave=glow(0,2,.33,5,21)
+const pressureLight=glow(0,2.6,-2.5,12,6,0)
 export function action(s){
  let {x,t,flags:f}=s
- stag.visible=x>332&&x<425||!!f.headset
+ const emerge=T.MathUtils.smoothstep(x,338,356)
+ stag.visible=x>307&&x<425||!!f.headset
+ stagMist.visible=x>315&&x<358
+ stagMist.material.opacity=.85*(1-emerge)
+ stagMist.position.x=342+17*emerge
+ stagMist.position.z=-8.6+5*emerge
  if(stag.visible){
   let charge=s.charge||0
   stag.position.set(f.headset?x-6:f.breach?404:f.tag?Math.max(359,x-3)+charge*charge*2.41:359,0,f.tag?-1.4:-.12)
-  tag.visible=!f.tag
-  pose(stag,t,t*(charge?9:6),f.headset?s.v:f.breach?0:charge?4:f.tag?s.v*.58:0)
+  if(!f.tag){
+   // Let the same animal walk down from the bank into the yard.
+   const travel=T.MathUtils.clamp((x-337)/18,0,1)
+   stag.position.set(340.6+18.4*travel,.93*(1-T.MathUtils.smoothstep(x,337,345)),-6.7+6.58*emerge)
+   stag.rotation.y=-.38*Math.sin(travel*Math.PI)
+   stag.material.color.setScalar(.045+.955*emerge)
+  }else {stag.rotation.y=0;stag.material.color.setScalar(1)}
+  tag.visible=!f.tag&&emerge>.77
+  pose(stag,t,t*(charge?9:6),f.headset?s.v:f.breach?0:charge?4:f.tag?s.v*.58:x>338&&x<355?s.v*.67:0)
   stag.b.head.rotation.z+=f.tag?-.23:.05
  }
  field.rotation.z=f.breach?-1.57:0
@@ -91,6 +108,10 @@ export function action(s){
  for(let i=0;i<4;i++)lorry.b["wheel"+i].rotation.z=-24*u*u/.53
  brake.visible=!f.brake
  const a=t%6/6
+ // The ceiling can be cropped in portrait. Reflect its countdown at eye level.
+ pressureLight.visible=x>697&&x<810
+ pressureLight.position.x=x+1
+ pressureLight.material.opacity=.62*a**5
  wave.visible=x>697&&x<810;wave.position.x=x+8-19*Math.min(1,a*5);wave.material.opacity=1.65*Math.max(0,1-a*6)
  for(let [at,b,g] of lights){g.material.opacity=.11+a**6;b.visible=at-x<24&&(at-x+60)%17/17<a}
 }

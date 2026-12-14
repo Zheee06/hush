@@ -60,7 +60,7 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
  const ticket=generation, time=ctx.currentTime, track=await load(id)
  if(ticket!==generation||!track)return
  const {buffer,loopStart,period}=track
- if(!bed&&ctx.currentTime-time>1&&!/^pa\d$/.test(id))return
+ if(!bed&&ctx.currentTime-time>1&&id!=='radio'&&!/^pa\d$/.test(id))return
  if(bed&&beds.get(id)!==bed)return
  const src=ctx.createBufferSource(), gain=ctx.createGain()
  src.buffer=buffer
@@ -153,7 +153,12 @@ export function sound(s){
   return
  }
  if(start('headset')){resetBus();play('swell',.43)}
- if(p.black>0||s.started&&!p.started&&x<76){play('click',.33,-.55);play('shout',.23,-.68)}
+ if(x<10&&s.started&&!s.radioCue){
+  s.radioCue=true
+  play('click',.33,-.55);play('radio',.42,-.65)
+ }
+ if(cross(10))play('shout',.29,-.68)
+ if(cross(231)||cross(284)||cross(555)||cross(582))play('radio',.25,.58)
  const chase=s.chasing&&s.started, street=range(x,198,324), fox=range(x,86,188)
  const patrol=range(x,0,74)+near(x,241,14)+near(x,295,11)
  const deer=range(x,350,406), march=range(x,514,690), hall=range(x,700,806)
@@ -177,17 +182,17 @@ export function sound(s){
  }
  if(end){levels.drone=0;levels.machine=0}
  mix(levels,end?t-s.conduct:t)
- if(beat(.75)&&patrol)play('boots',.22*patrol,-.46)
- if(beat(9,2)&&patrol>.28)play('radio',.17,-.55)
- if(beat(13,6)&&patrol>.55)play('whistle',.135,-.6)
- if(beat(1.5)&&fox>.1&&v)play('paws',fox*.19,-.57)
- if(cross(89)||cross(145))play('howl',.19,-.7)
- if(cross(144)||s.alert>4&&p.alert<=4)play('yip',.29,-.61)
- if(cross(17))play('wings',.28,.47)
+ if(beat(.75)&&patrol&&x>=10)play('boots',.22*patrol,-.46)
+ if(beat(9,2)&&patrol>.28&&x>12)play('radio',.17,-.55)
+ if(beat(13,6)&&patrol>.55&&x>10)play('whistle',.135,-.6)
+ if(beat(1.5)&&fox>.1&&v&&x>144)play('paws',fox*.19,-.57)
+ if(cross(80)||cross(133.4))play('howl',.35,.82)
+ if(cross(88)||cross(140)||s.alert>4&&p.alert<=4)play('yip',.37,.36)
+ if(cross(17))play('wings',.42,.47)
  if(cross(204))play('start',.32,.64)
  if(cross(218)||cross(285))play('click',.31,.36)
  if(cross(347))play('snort',.36,.43)
- if(start('tag'))play('bellow',.34,.46)
+ if(cross(337))play('bellow',.4,.54)
  if(f.tag&&deer&&v&&beat(1.5))play('hoof',.27*deer,-.32)
  if(start('breach')||start('crash'))play('crash',.55,.31)
  if(start('brake')){play('brake',.52);play('roll',.43,.31)}

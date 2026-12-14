@@ -6,21 +6,98 @@ import * as T from 'three'
 import {actor,pose} from './cast.js'
 import {view,scene,block,line,mesh,gate,put,flush,glow,shaft,terrain,rand} from './coast.js'
 import {key,press} from './input.js'
-import {initial,tick,end} from './rules.js'
-const sin=Math.sin,abs=Math.abs,hero=put(actor('hero')),guard=put(actor('guard')),beam=shaft(0,1.4,0,4.72,-1,0,.79)
+import {initial,tick,end,hurdles,covers} from './rules.js'
+const sin=Math.sin,cos=Math.cos,hero=put(actor('hero')),guard=put(actor('guard')),beam=shaft(0,1.4,0,4.72,-1,0,.79)
+// Above the channel the pack can be seen and heard before it descends.
+const smooth=T.MathUtils.smoothstep
 const dogs=Array.from({length:4},()=>{
- let a=put(actor('fox'))
- glow(.19,.04,.13,.23,.23,1,a.b.head)
+ const a=put(actor('fox'))
+ const compile=a.material.onBeforeCompile
+ a.material.onBeforeCompile=shader=>{
+  compile(shader)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   float rim=pow(1.-max(0.,dot(normal,normalize(vViewPosition))),2.4);
+   outgoingLight+=vec3(.27,.57,.76)*rim;
+   #include <opaque_fragment>
+  `)
+ }
+ a.material.customProgramCacheKey=()=> 'fox-rim'
+ for(const side of [-1,1]){
+  glow(.175,.056,.101*side,.29,.29,.92,a.b.head,0x8beaff)
+  glow(.175,.056,.101*side,.095,.095,1.9,a.b.head,0xeaffff)
+ }
  return a
 })
-gate(190)
-for(let a of [28,49,63,158,178]){
- block(a,.23,0,.45,.46,2.7,0x2a363e,.05)
- for(let i of [-1,1])block(a,.49,i,.5,.044,.15,0xa6babe)
+const ridgeHeight=u=>1.14*(1-smooth(u,142,150))+.18*sin(u*.42)
+const boulder=new T.DodecahedronGeometry()
+for(let i=80;i<155;i++){
+ const y=ridgeHeight(i)
+ block(i,y*.5-.23,-3.4,1.05,y+.42,2.75,0x263945,(ridgeHeight(i+1)-ridgeHeight(i-1))*.5)
+ block(i,y-.18,-2.28,1.26,.37,.7,0x354858,.1*sin(i),boulder)
 }
 flush()
+gate(190)
+const helpPath=glow(0,0,0,1.75,.28,.6,scene,0xffbc55)
+const exits=[]
+const gold=new T.MeshBasicMaterial({color:0xffca75})
+function guide(x,y,z,size){
+ const bar=mesh(new T.BoxGeometry(.072,.048,size),gold,x,y,z)
+ const halo=glow(0,.03,.05,1.9,.83,.57,bar,0xffb555)
+ exits.push([bar,halo,x])
+}
+for(const a of hurdles){
+ block(a,.23,0,.45,.46,2.7,0x2a363e,.05)
+ for(const i of [-1,1])block(a,.49,i,.5,.044,.15,0xa6babe)
+ guide(a-.18,.48,.78,.48)
+}
+for(const [x,y] of [[190,2.5],[675,3.47],[920,2.84],[967,3.15],[982,2.53]]){
+ guide(x-.09,y,.25,1.04)
+ guide(x-1.09,.07,.45,.72)
+}
+for(const x of covers)guide(x,.072,.78,.64)
+flush()
+function pursuit(){
+ const {x,t,lead,v}=s
+ const converge=smooth(x,0,8)
+ const exit=smooth(x,69,80)
+ const guardX=Math.min(x,76)-lead
+ guard.visible=beam.visible=x<112
+ guard.position.set(guardX,0,-5.4+5.95*converge-6*exit)
+ guard.rotation.y=-.55*(1-converge)+exit*(.84+sin(t)*.6)
+ pose(guard,t,t*10,x<76&&s.started?s.chaserSpeed||v:0,'beam')
+ beam.position.copy(guard.position).add(new T.Vector3(.67*cos(guard.rotation.y),1.32,.21-.67*sin(guard.rotation.y)))
+ const search=1-converge+exit
+ beam.point(new T.Vector3(4.6,-2.15+sin(t*2.4)*1.01,search*(3.45*sin(t*1.56)+1)-.72))
+ for(const [i,a] of dogs.entries()){
+  a.visible=x>60&&x<222
+  if(!a.visible)continue
+  const approach=smooth(x,138,144)
+  const drop=smooth(x,141+i*.65,147+i*.65)
+  const watch=Math.min(141.65,Math.max(90,x+.68+8*smooth(x,126,132)))-i*1.47-s.alert*.18
+  const chase=Math.min(188.55,x-lead)-i*1.34
+  const u=T.MathUtils.lerp(watch,chase,approach)
+  const z=T.MathUtils.lerp(-2.76-.42*(i%2),.34-.5*(i%2),drop)
+  a.position.set(u,ridgeHeight(u)*(1-drop)+.27*sin(Math.PI*drop),z)
+  const waiting=x<89||x>131&&x<138||x>=190||s.climb
+  a.rotation.y=(1-smooth(x,87,90))*-Math.PI+(.56*sin(drop*Math.PI))
+  pose(a,t,t*14+i,waiting?0:x<144?v:s.chaserSpeed)
+  a.b.head.rotation.y=-(.52+s.alert*.15)*(1-drop)
+ }
+ helpPath.visible=s.failures>=2
+ if(helpPath.visible){
+  helpPath.position.set(x+1.22,.095,.3)
+  helpPath.material.opacity=.66+.19*sin(t*3.5)
+ }
+ for(const [bar,halo,at] of exits){
+  bar.visible=Math.abs(at-x)<26
+  const help=s.failures>=2&&at>x-1&&at<x+11
+  halo.material.opacity=(help?1.45:.57)*(.89+.11*sin(t*4))
+  halo.scale.set(help?3:1.66,help?1.9:.8,1)
+ }
+}
 let s=initial(),last=0,prev=0
 const footprints=[],puffs=[],splash=[]
+const buttons=document.querySelector('nav')
 function fx(dt){
  if(Math.floor(s.step/Math.PI)!=prev&&!s.y){
   prev=Math.floor(s.step/Math.PI)
@@ -53,19 +130,12 @@ function draw(dt,snap=false){
  hero.breathPhase=(hero.breathPhase||0)+dt*(3+effort*3)
  hero.position.set(x,s.y,0);hero.rotation.y=s.face<0?Math.PI:0
  pose(hero,t,s.march?t*Math.PI*2/.75:step,v,mode,effort)
- guard.visible=beam.visible=x<79
- guard.position.set(x-s.lead,0,-.55)
- pose(guard,t,t*10,s.started?3.6:0,'beam')
- beam.position.set(guard.position.x+.74,1.33,-.31)
- beam.point(new T.Vector3(5,-2.31+sin(t*3)*1.28,.54+sin(t*2)*1.4))
- dogs.forEach((a,i)=>{
-  a.visible=x>82&&x<197
-  a.position.set(x<144?x-5+s.alert*.38-i*1.43:Math.min(188.5,x-s.lead)-i*1.33,0,i%2?-.63:.37)
-  pose(a,t,t*14+i,x<144?s.alert*.4:4)
- })
- s.wide=x>74&&x<90?sin((x-74)*Math.PI/16):0
+ pursuit()
  town(s,hero,dogs);action(s);lab(s)
  fx(dt);view(s,dt,snap)
+ const struggling=s.failures>=2
+ const hint=!struggling?'':x>=79&&x<132?'quiet':x>181&&x<190?'climb':''
+ if(buttons.className!==hint)buttons.className=hint
  if(location.search=="?test"){const c=document.querySelector("canvas");c.dataset.moving=!!v;c.dataset.air=!!s.y}
  document.body.style.opacity=s.black>0?Math.max(0,1-s.black*5):1
 }
@@ -80,7 +150,7 @@ function loop(now){
  requestAnimationFrame(loop)
 }
 if(location.search=='?capture')window.frame=(x,t,flags)=>{
- s=initial(x);Object.assign(s,{x,t,step:1.27,v:3.5,started:true,lead:3.85,chasing:x<76||x>144&&x<190,flags:JSON.parse(flags||'{}')})
+ s=initial(x);Object.assign(s,{x,t,step:1.27,v:3.5,started:true,lead:2.35,chaserSpeed:3.64,chasing:x>=10&&x<76||x>144&&x<190,flags:JSON.parse(flags||'{}')})
  s.swim=x>820&&x<920;s.lab=x>808&&x<937;if(s.swim)s.mode="swim";if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
  return s.mode
 }

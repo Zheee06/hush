@@ -99,8 +99,9 @@ export function town(s,hero,dogs){
   g.visible=abs(x-a)<28||free
   if(!g.visible){b.visible=false;continue}
   let away=a==241&&f.bell
-  g.position.x=free?x-(a==997?2:4):a+sin(t*1.15+a)*(away?.13:1.31)
-  g.rotation.y=free?0:Math.PI+(away?-1.24:0)
+  const join=free?T.MathUtils.smoothstep(t-(s.conduct??0),0,3.5):0
+  g.position.x=T.MathUtils.lerp(a+sin(t*1.15+a)*(away?.13:1.31),x-(a==997?2:4),join)
+  g.rotation.y=(1-join)*(Math.PI+(away?-1.24:0))
   pose(g,t,beat,free?s.v:1.2,free?'march':'beam')
   b.visible=!free;b.position.set(g.position.x-.76,1.34,-1.85)
   b.point(new T.Vector3(-3,-1+sin(t*2)*.49,away?-4:2.14))
@@ -134,5 +135,4 @@ export function town(s,hero,dogs){
   if(!f.silence)headset.position.copy(hero.b.head.getWorldPosition(new T.Vector3()));if(!f.silence)headset.position.y+=.14
   dogs.forEach((a,i)=>{a.visible=true;a.position.set(x-1.46-i*1.52,0,.84);pose(a,t,t*12+i,s.v)})
  }
- if(x>978)s.wide=Math.min(1,(x-978)/19)
 }

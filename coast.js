@@ -196,7 +196,7 @@ blades.onBeforeCompile=s=>{
 function grassPatch(start){
  let a=[],c=[]
  for(let j=0;j<2550;j++){
-  const x=start+rand()*20,z=j<640?1+rand()*6:-1-rand()*11,h=.16+rand()**2*(z>0&&z<4?.59:1.94),w=.011+rand()*.027,d=(rand()-.34)*h*.75
+  const x=start+rand()*20,z=j<640?1+rand()*6:-1-rand()*11,h=.12+rand()**2*(z>0?.27:z>-3&&x>82&&x<151?.46:1.94),w=.011+rand()*.027,d=(rand()-.34)*h*.75
   a.push(x-w,-.18,z,x+w,-.18,z,x+d,h,z+.05)
   const f=.018+rand()*.065
   c.push(.007,.016,.02,.007,.016,.02,f,f*1.46,f*1.48)
@@ -217,12 +217,57 @@ const rain=put(new T.LineSegments(rg,new T.ShaderMaterial({uniforms:{wind},trans
  uniform float wind;void main(){vec3 p=position;p.y=mod(p.y-wind*12.,25.);p.x=mod(p.x+22.+wind*2.,44.)-22.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(.71,.85,.94,.135);}'})))
 rain.frustumCulled=false
 let avg=.02,count=0
+let facing=1,pan=0,pitch=0
+const target=new T.Vector3()
+const smooth=T.MathUtils.smoothstep
+// Orbit the runner, then move both the aim and eye along the camera's right
+// vector. Keeping follow in runner space avoids losing the lead at full speed.
+function frameRoute(s,dt,snap){
+ const {x,face}=s
+ const span=(a,b,c,d)=>smooth(x,a,b)*(1-smooth(x,c,d))
+ const opening=1-smooth(x,4,15), ridge=span(78,84,141,149)
+ const sprint=span(4,15,69,81)+span(141,149,187,191)
+ const climb=span(187,189,191,194)+span(670,674,676,679)
+ const road=span(209,215,313,321)+span(551,558,597,603)
+ const hall=span(693,703,803,812), pool=span(811,820,918,925)
+ const stag=span(330,337,360,366)+span(389,394,402,407)
+ const wide=span(983,993,998,1006)
+ const procession=smooth(x,1004,1016)
+ const narrow=clamp((.56-camera.aspect)/.13,0,1)
+ const ambush=span(225,230,238,242)+span(278,284,291,296)+span(551,555,562,567)+span(578,582,589,594)
+ const base=8.85+2*ambush+1.5*road+1.2*climb+2*hall+1.3*stag+1.1*pool+wide*6+procession*1.7
+ const distance=base+.58*sprint+.85*ridge+1.45*opening
+ // A low over-the-shoulder angle compresses the chase into the narrow frame.
+ const yaw=-.38+.59*opening+.54*ridge-.57*sprint+.22*climb+.27*road-.76*ambush+.16*stag+.59*pool
+ const ease=snap?1:1-Math.exp(-dt*9)
+ pan+=(clamp(look.x,-.49,.49)-pan)*ease
+ pitch+=(clamp(look.y,-.14,.16)-pitch)*ease
+ const a=yaw+pan*(1-.72*sprint)-.07*narrow*sprint+1.23*procession
+ const half=distance*Math.tan(camera.fov*Math.PI/360)*camera.aspect
+ facing=snap?face:facing+(face-facing)*(1-Math.exp(-dt*7))
+ let offset=Math.min(half,3.9)*facing*(.33-.27*sprint-.32*opening-.14*ridge+.06*stag-.18*pool-.59*procession)
+ // During the swing, reserve screen space for the closest pursuer.
+ if(x<82||x>=139&&x<=193){
+  const gap=Math.min(s.lead,2.85)
+  const z=x<82?-.6-4.8*(1-smooth(x,0,8))+1.15*smooth(x,0,8):.55
+  const rear=-gap*cos(a)-z*sin(a)
+  const room=half*(1+(gap*sin(a)-z*cos(a))/distance)
+  const weight=1-smooth(x,72,82)+span(139,144,189,193)
+  offset+=weight*(Math.min(offset,Math.max(-.43*half,rear+.8*room))-offset)
+ }
+ const y=1.24+wide*1.18+stag*.43+hall*.54+climb*.38+Math.max(0,s.y-.75)*.6-.56*pool
+ const tilt=.18-.075*sprint+.05*road+.04*pool+pitch
+ const forward=distance*cos(tilt)
+ target.set(x+offset*cos(a),y, -offset*sin(a))
+ camera.position.set(target.x+forward*sin(a),y+distance*sin(tilt),target.z+forward*cos(a))
+ camera.lookAt(target)
+}
 const reflect=water.onBeforeRender
 water.onBeforeRender=function(...args){
  if(quality>.95||count%2===0)reflect.apply(this,args)
 }
 export function view(s,dt,snap){
- let {x,t,chasing,lab,dawn=0}=s
+ let {x,t,lab,dawn=0}=s
  if(!snap){
   avg=avg*.965+dt*.035
   if(++count%48===0){
@@ -258,12 +303,6 @@ export function view(s,dt,snap){
  for(let [a,o] of reeds)o.visible=Math.abs(a-x)<30
  for(let l of lamps)l.material.opacity=.48+.37*sin(t*2.094)
  mist.forEach((a,i)=>{a.position.set((i*23+t*.82-x%70+700)%70-35+x,.37+sin(t*.32+i)*.42+i%4*.54,-2-i%11*2);a.visible=!indoor})
- const f=snap?1:1-Math.exp(-dt*2.7),wide=s.wide||0
- let dist=(chasing?22:17)+wide*10+Math.max(0,.56-camera.aspect)*20
- if(camera.aspect>1)dist*=.72
- const reveal=x<12?Math.max(0,1-x/12):0
- let swing=chasing?-4.3+reveal*5.4:lab?-2:2.65
- camera.position.lerp(new T.Vector3(x+swing+clamp(look.x*16,-5,5), (chasing?2.22:3.94)+wide*2.7+clamp(look.y*12,-2,4),dist),f)
- camera.lookAt(x+(chasing?-1.18:lab?-1.6:1.32),1.94+wide*.81,0)
+ frameRoute(s,dt,snap)
  selectDetail(camera,quality);R.render(scene,camera)
 }

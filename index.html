@@ -7,6 +7,7 @@ canvas{display:block}
 nav{position:fixed;inset:0;z-index:2;pointer-events:none;--d:min(14vw,10vh,70px);display:none}
 @media (any-pointer:coarse){nav{display:block}}
 button,#pad,#knob{pointer-events:auto;position:absolute;border-radius:100%;background:#0f222922;border:1px solid #deffff55;width:var(--d);height:var(--d);bottom:calc(var(--y)*var(--d) + env(safe-area-inset-bottom));right:calc(var(--x)*var(--d));padding:0}
+nav.quiet [data-k=KeyC],nav.climb [data-k=Space]{border-color:#ffc466;box-shadow:0 0 20px #ffb34e99}
 button:active,.down{background:#dcffff44;border-color:white}
 svg{width:53%;stroke:#eeffffbd;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;vertical-align:middle}
 #pad{left:7%;--y:.78;width:calc(var(--d)*1.85);height:calc(var(--d)*1.85);pointer-events:none}

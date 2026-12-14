@@ -51,14 +51,27 @@ flush()
 const wheel=put(new T.Group(),818,2.3,-.4)
 mesh(new T.TorusGeometry(.63,.092,6,24),silver,0,0,0,wheel)
 for(let i=0;i<10;i++)mesh(new T.BoxGeometry(.092,1.55,.127),silver,0,0,0,wheel).rotation.z=i*.314
-const birds=Array.from({length:17},()=>{
+// Folded primaries, a tapered tail and separate shoulder pivots let the
+// same flock lift from the salt grass and return after the last broadcast.
+const plumage=new T.MeshStandardMaterial({color:0x243645,side:T.DoubleSide})
+const wing=new T.BufferGeometry()
+wing.setAttribute('position',new T.Float32BufferAttribute([
+ 0,.04,-.05, .26,.14,-.1, .52,.08,-.13, .43,.04,.025, .24,.085,.085, 0,0,.063
+],3))
+wing.setIndex([0,1,4,4,5,0,1,2,3,1,3,4])
+wing.computeVertexNormals()
+const body=new T.SphereGeometry(1,8,5)
+const birds=Array.from({length:17},(_,i)=>{
  const a=put(new T.Group())
- for(let i of [-1,1]){
-  const wing=put(new T.Group(),0,0,0,a)
-  mesh(new T.BoxGeometry(.46,.042,.18),silver,i*.23,0,0,wing)
-  mesh(new T.BoxGeometry(.32,.027,.11),silver,i*.6,.068,0,wing).rotation.z=i*.42
- }
- return a
+ const wings=[-1,1].map(side=>{
+  const w=mesh(wing,plumage,0,0,0,a)
+  w.scale.x=side
+  return w
+ })
+ mesh(body,plumage,0,.012,0,a).scale.set(.063,.066,.23)
+ mesh(body,plumage,0,.065,-.145,a).scale.set(.059,.061,.066)
+ a.scale.setScalar(.52+.16*(i%4))
+ return {a,wings}
 })
 export function lab(s){
  const {x,t,flags:f}=s,roar=t%6<3.74
@@ -76,19 +89,30 @@ export function lab(s){
    g.material.opacity=roar?.49*(1-(t+u)%1):.014
   }
  }
- eel.visible=x>815&&x<923
+ eel.visible=x>810&&x<935
  if(eel.visible){
-  eel.position.set(x-3.32+(s.echo||0)*4+sin(t*.77)*.61,.17,-.75)
+  const surface=T.MathUtils.smoothstep(x,815,823)*(1-T.MathUtils.smoothstep(x,917,923))
+  eel.position.set(x-1.13+(s.echo||0)*2.1+sin(t*.77)*.24,.25-(1-surface)*2.2,-1.34)
   for(let i=0;i<19;i++){
    let a=eel.b['link'+i]
    a.rotation.y=.21*sin(i*.6-t*3);a.rotation.z=.136*cos(i*.72-t*4)
   }
  }
- birds.forEach((a,i)=>{
-  a.visible=!!f.silence&&x>1010
+ birds.forEach(({a,wings},i)=>{
+  const lift=s.burst===undefined?-1:t-s.burst-i*.017
+  const dawn=!!f.silence&&x>1010
+  a.visible=dawn||lift>=0&&lift<6
   if(!a.visible)return
-  let u=t-(s.conduct||0)
-  a.position.set(x+sin(i*4.33)*12,3+sin(i*3.1)*3+u*.17,-5-i*.94)
-  a.children.forEach((w,j)=>w.rotation.z=sin(t*6+i)*(j?1:-1)*.72)
+  if(dawn){
+   const u=t-(s.conduct||0)
+   a.position.set(x+sin(i*4.33)*12,3+sin(i*3.1)*3+u*.17,-5-i*.94)
+   a.rotation.set(0,1.3,0)
+  }else{
+   const u=lift
+   const dx=3.38+sin(i*1.7)*1.6
+   a.position.set(20.45+.94*sin(i*7)+dx*u,-.16+u*(4.93+1.35*sin(i*5)), -1.18-.39*cos(i*5)-u*(.59+.15*(i%6)))
+   a.rotation.set(.61,-Math.atan2(dx,2),.19*sin(i+t))
+  }
+  wings.forEach((w,j)=>w.rotation.z=sin(t*(dawn?7:18)+i)*(j?1:-1)*.93)
  })
 }

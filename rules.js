@@ -1,8 +1,9 @@
 export const end=1090,checks=[0,79,133,191,233,255,280,303,326,366,403,434,463,507,544,579,604,628,680,704,752,808,832,864,896,923,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8],[360,"tag",2.91,.34],[453,"rope",3.48,0],[818,"gear",2.3,-.4]]
+export const hurdles=[28,49,63,158,178]
 export const stones=[81,383,939]
 export const covers=[718,735,752,769,786,803]
 export function initial(x=0){
- return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,alert:0,lead:5.3,climb:0,black:0,flags:{},mode:''}
+ return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,alert:0,lead:2.35,failures:0,chasing:false,pressure:0,climb:0,black:0,flags:{},mode:''}
 }
 const abs=Math.abs
 export function tick(s,k,p,d){
@@ -10,7 +11,7 @@ export function tick(s,k,p,d){
  if(s.black>0){
   s.black-=d
   if(s.black<=0){
-   const saved={...initial(s.cp),flags:s.flags,t:s.t}
+   const saved={...initial(s.cp),flags:s.flags,t:s.t,failures:s.failures+1}
    for(const k in s)delete s[k]
    Object.assign(s,saved)
   }
@@ -18,23 +19,27 @@ export function tick(s,k,p,d){
  }
  let x=s.x,dir=k.axis||Number(!!(k.KeyD||k.ArrowRight))-Number(!!(k.KeyA||k.ArrowLeft)),low=k.KeyC||k.ArrowDown,run=!low&&!(k.ShiftLeft||k.ShiftRight)
  const jump=k.Space||k.ArrowUp,near=(a,r=2)=>abs(a-x)<r,fail=()=>s.black=.94
+ // A thumb near the rim should sustain a sprint without pixel-perfect placement.
+ if(x<190&&abs(dir)>.68)dir=Math.sign(dir)
  if(dir||jump)s.started=true
  let v=dir*(low?1.12:run?(x>=190&&x<700||x>=920?3.02:3.64):1.76),mode=low?'low':''
  if(dir)s.face=Math.sign(dir)
- s.chasing=x<76||x>=144&&x<190
- if(x<76&&s.started){
-  s.lead=Math.min(5.4,s.lead+d*((s.blocked?0:v)-3.62))
-  if(s.lead<2.1)fail()
- }
+ // The first sweep and the pack's ridge pass are safe, even if the player stops.
+ const patrol=x>=10&&x<76,pack=x>=144&&x<190
+ s.chasing=(patrol||pack)&&!s.climb&&s.started
+ const factor=s.failures>=2?.8:1
+ s.chaserSpeed=s.chasing?(patrol?3.62:3.68)*factor:0
+ if(s.chasing&&!(pack&&jump&&x>=188)){
+  s.lead=Math.max(1.54,s.lead+d*((s.blocked?0:v)-s.chaserSpeed))
+  // Give the player a moment to recover a lost thumb contact before the light catches up.
+  s.pressure=Math.max(0,s.pressure+d*(s.lead<=1.55&&v<s.chaserSpeed?1:-2))
+  if(s.pressure>.62)fail()
+ }else if(x<10||x>=100&&x<144){s.lead=2.35;s.pressure=0}
  if(x>=85&&x<132){
-  s.alert=Math.min(8,Math.max(0,s.alert+d*(low?-2:abs(v)*.91)))
+  s.alert=Math.min(8,Math.max(0,s.alert+d*(low?-2.8:abs(v)*.91*factor)))
   if(s.alert>7&&x>100)fail()
- }
- if(x>=132&&x<144)s.lead=5.3
- if(x>=144&&x<190&&!s.climb&&!(jump&&x>=188.75)){
-  s.lead=Math.min(7,s.lead+d*((s.blocked?0:v)-3.87))
-  if(s.lead<1.65)fail()
- }
+ }else s.alert=0
+ if(!s.burst&&x>=17&&x<18)s.burst=s.t
  let limit=end,wall=190,height=2.6
  // downstream
  const f=s.flags,use=k.KeyE,hit=p.KeyE
@@ -135,7 +140,7 @@ export function tick(s,k,p,d){
  }
  if(x<wall){
   limit=Math.min(limit,wall-.39)
-  if(x>wall-1.25&&jump&&!s.climb){s.climb=.001;s.from=x;s.over=wall;s.height=height}
+  if(x>wall-(wall===190?2:1.25)&&jump&&!s.climb){s.climb=.001;s.from=x;s.over=wall;s.height=height}
  }
  if(s.climb){
   s.climb+=d/1.94
@@ -144,12 +149,11 @@ export function tick(s,k,p,d){
   s.y=s.height*Math.min(1,u*1.66,Math.sqrt(1-u)*2.14);s.dy=v=0;mode='climb'
   if(u===1)s.climb=0
  }else{
-  if((p.Space||p.ArrowUp)&&s.y===0&&!low&&!s.swim)s.dy=5.6
+  // Step over the low timbers automatically. Keep free jumps elsewhere.
+  const vault=x<190&&v>0&&hurdles.some(a=>x>=a-1.33&&x<a-.25)
+  if(!s.y&&!s.swim&&(vault||(!low&&(p.Space||p.ArrowUp))))s.dy=vault?4.45:5.6
   s.dy=Math.max(-8,s.dy-d*13);s.y=Math.max(0,s.y+d*s.dy)
   if(s.y)mode='jump'
-  for(let a of [28,49,63,158,178]){
-   if(x<a-.32&&x+v*d>=a-.32&&s.y<.38)limit=Math.min(limit,a-.321)
-  }
   s.x=Math.min(limit,Math.max(s.cp,x+v*d))
   s.blocked=abs(s.x-x)<.00001&&dir>0
   if(abs(s.x-x)<.00001)v=0
@@ -158,5 +162,5 @@ export function tick(s,k,p,d){
  s.v=v;s.mode=mode
  s.step+=d*(s.climb?9:abs(v)*2.83+(v?1:0))
  s.effort=Math.max(0,Math.min(1,s.effort+(abs(v)>2?.12:-.26)*d))
- for(let a of checks)if(s.x>=a&&s.cp<a&&!s.black)s.cp=a
+ for(let a of checks)if(s.x>=a&&s.cp<a&&!s.black){s.cp=a;s.failures=0}
 }
