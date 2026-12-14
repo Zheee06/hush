@@ -1,4 +1,4 @@
-export const end=198,checks=[0,79,133,191]
+export const end=1090,checks=[0,79,133,191,233,255,280,303,326,400,480,544,579,604,628,680,752,830,915,980],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8]]
 export function initial(x=0){
  return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,alert:0,lead:5.3,climb:0,black:0,flags:{},mode:''}
 }
@@ -31,6 +31,53 @@ export function tick(s,k,p,d){
  }
  let limit=end,wall=190,height=2.6
  // downstream
+ const f=s.flags,use=k.KeyE,hit=p.KeyE
+ s.throwing=Math.max(0,(s.throwing||0)-d)
+ if(p.KeyF&&!s.throwing){
+  for(let [a,id,y,z] of targets)if(x>a-6.8&&x<a+1&&!f[id]){
+   s.dart=[x,a,y,z,id];s.throwing=.44;break
+  }
+ }
+ if(s.throwing){
+  mode='throw'
+  if(s.throwing<.075)f[s.dart[4]]=true
+ }
+ if(near(267,3.18)){
+  if(!low&&x<264)limit=263.84
+  else if(x<270.1||low){mode='crawl';v=dir*1.09}
+ }
+ for(let a of [221,267,311]){
+  const pool=a+5.5*Math.sin(s.t*.83+a)
+  if(a==311&&f.lamp)continue
+  if(a!==221&&near(pool,1.16)&&mode!='crawl')fail()
+ }
+ if(!f.bell&&near(241,3.2)&&(abs(v)>2||near(241,1.49)))fail()
+ if(near(295,5)&&abs(v)>2)fail()
+ if(near(540)&&use)f.fork=true
+ if(!f.fork)limit=Math.min(limit,541)
+ s.march=f.fork&&use&&x<700
+ if(s.march){mode='march';v=dir*1.64}
+ if((near(566,5)||near(593,5))&&!s.march)fail()
+ if(!f.lever){
+  limit=Math.min(limit,618)
+  if(near(618)&&s.march){
+   mode='push';v=0
+   s.pull=(s.pull||0)+d
+   if(s.pull>2.3)f.lever=true
+  }
+ }
+ if(x>630&&x<675){
+  if(near(675,3)&&s.march)f.ladder=true
+  if(!f.ladder)limit=Math.min(limit,674)
+  else {wall=675;height=3.55}
+ }
+ if(!f.headset){
+  limit=Math.min(limit,1004)
+  if(near(1004)&&hit){f.headset=true;s.conduct=s.t}
+ }else{
+  s.dawn=Math.min(1,(s.t-(s.conduct??0))*.15)
+  if(x>=end-.1&&hit){for(let a in s)delete s[a];Object.assign(s,initial());return}
+ }
  if(x<wall){
   limit=Math.min(limit,wall-.39)
   if(x>wall-1.25&&jump&&!s.climb){s.climb=.001;s.from=x;s.over=wall;s.height=height}

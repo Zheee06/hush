@@ -142,7 +142,7 @@ export function terrain(end,decorate){
     let grass=put(new T.Group(),0,0,0,o);reeds.push([x,grass])
     grass.add(grassPatch(start))
    }
-   if(start%40===0){
+   if(start%40===0&&start<980){
     let a=start+3
     put(actor('relay'),a,-.26,-4,o)
     for(let j=0;j<3;j++){
@@ -151,7 +151,7 @@ export function terrain(end,decorate){
     }
     let l=glow(a,11.78,-4,1.3,1.3,.9,o);lamps.push(l)
    }
-   if(start%80===0)tower(start+11,-42,23)
+   if(start%80===0&&start<980)tower(start+11,-42,23)
    for(let j=0;j<9;j++)block(start+rand()*20,1,-46-rand()*43,7,4+rand()*7,12,0x334352,0,rock)
   }
   flush(o)
@@ -197,7 +197,7 @@ export function view(s,dt,snap){
  wind.value=wm.uniforms.tm.value=t;where.value=x
  sky.position.x=rain.position.x=water.position.x=x
  sky.material.uniforms.time.value=t;sky.material.uniforms.dawn.value=dawn
- water.position.y=lab?.02:x>198?-.028:-.145
+ water.position.y=lab?.02:x>=1020?-.024:x>198?-.028:-.145
  sun.position.x=x+7;sun.target.position.x=x
  scene.fog.density=lab?.047:.023-dawn*.009
  rain.visible=!lab&&dawn<.4

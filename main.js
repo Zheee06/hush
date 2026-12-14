@@ -1,3 +1,4 @@
+import {town,decorate} from './town.js'
 import * as T from 'three'
 import {actor,pose} from './cast.js'
 import {view,scene,block,line,mesh,gate,put,flush,glow,shaft,terrain,rand} from './coast.js'
@@ -59,11 +60,11 @@ function draw(dt,snap=false){
   pose(a,t,t*14+i,x<144?s.alert*.4:4)
  })
  s.wide=x>74&&x<90?sin((x-74)*Math.PI/16):0
- // scenes
+ town(s,hero,dogs)
  fx(dt);view(s,dt,snap)
  document.body.style.opacity=s.black>0?Math.max(0,1-s.black*5):1
 }
-terrain(end)
+terrain(end,decorate)
 function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(!document.hidden){
@@ -74,7 +75,7 @@ function loop(now){
 }
 if(location.search=='?capture')window.frame=(x,t,flags)=>{
  s=initial(x);Object.assign(s,{x,t,step:1.27,v:3.5,started:true,lead:3.85,chasing:x<76||x>144&&x<190,flags:JSON.parse(flags||'{}')})
- draw(.016,true)
+ if(s.flags.headset)s.dawn=1;if(s.flags.fork)s.march=true;draw(.016,true)
  return s.mode
 }
 else{draw(0,true);requestAnimationFrame(loop)}
