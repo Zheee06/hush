@@ -3,6 +3,42 @@ const url=process.argv.includes('--offline')?'http://127.0.0.1:4173/Hush.html':'
 (async()=>{
 const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader']})
 try{
+if(process.argv[2]==='--gallery'){
+ const p=await b.newPage({viewport:{width:390,height:844}})
+ await p.setContent(require('fs').readFileSync('../Hush-review.html','utf8'))
+ for(let i=0;i<7;i++){
+  await p.locator('aside button').nth(i).click()
+  for(let m=0;m<3;m++){
+   await p.locator('nav button').nth(m).click()
+   await p.evaluate(async()=>{
+    for(let img of document.images){
+      await img.decode()
+      if(img.naturalWidth/img.naturalHeight!==9/16)throw Error('Unexpected portrait dimensions')
+    }
+   })
+  }
+ }
+ await p.locator('aside button').first().click()
+ await p.locator('nav button').first().click()
+ await p.screenshot({path:'/tmp/gallery-view.jpg'})
+ console.log('42 matching portrait images loaded across all 21 comparisons')
+ return
+}
+if(process.argv[2]==='--studio'){
+ for(const state of process.argv[3].split(',')){
+ const page=await b.newPage({viewport:{width:648,height:1152}})
+ page.on('pageerror',e=>console.error(e.message))
+ page.on('console',m=>{if(m.type()==='error')console.error(m.text().slice(0,1200))})
+ await page.goto(url+'studio.html?'+state)
+ await page.waitForFunction(()=>!!window.studio)
+ for(let id of process.argv.slice(4)){
+ console.log(state,id,await page.evaluate(id=>window.studio(id),id))
+ await page.screenshot({path:'review/'+state+'/'+id+'.jpg',quality:96})
+ }
+ await page.close()
+ }
+ return
+}
 if(process.argv.includes('--controls')){
  const assert=require('node:assert/strict')
  for(const touch of [true,false]){

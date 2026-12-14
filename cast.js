@@ -1,32 +1,93 @@
+import {finish} from './materials.js'
 import * as T from 'three'
-const library=await (await fetch('./models.json')).json()
-const cache={}
+async function unpack(url){
+ const r=await fetch(url)
+ if(!r.ok)throw Error('Missing model pack '+url)
+ return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+}
+const old=location.pathname.endsWith('studio.html')&&location.search==='?before'
+const [library,coast,far]=old?[await (await fetch('models.json')).json(),{},{}]:await Promise.all(['near','coast','far'].map(k=>unpack('assets/'+k+'.gz')))
+Object.assign(library,coast)
+const cache={},moving=[]
+// Paint the sculpt in head space so that the skin shading follows the rig at both resolutions.
+function complexion(rgb,v,i,stubble){
+ const x=v[i],y=v[i+1],z=Math.abs(v[i+2])
+ if(x<.045)return rgb
+ const falloff=(u,h,a,b)=>Math.exp(-(((z-u)/a)**2+((y-h)/b)**2))
+ const eye=falloff(.035,.111,.024,.015)
+ const cheek=falloff(.048,.081,.022,.018)
+ const nose=falloff(.009,.07,.017,.009)
+ const beard=stubble?falloff(.026,.017,.055,.031):0
+ const crease=falloff(.024,.039,.008,.008)+falloff(.031,.097,.024,.004)*.4
+ const light=1-.56*eye-.39*crease-.36*beard-.34*nose+.09*falloff(.012,.151,.05,.02)
+ return [rgb[0]*light*(1+.13*cheek-.14*beard),rgb[1]*light*(1-.24*cheek-.18*nose),rgb[2]*light*(1-.17*cheek)]
+}
+function geometry(name,parts){
+ if(cache[name])return cache[name]
+ const offsets={},pos=[],col=[],idx=[],skin=[],weights=[]
+ for(const [bone,[parent,origin,v,f,colors]] of Object.entries(parts)){
+  const offset=offsets[bone]=origin.map((n,i)=>n+(parent?offsets[parent][i]:0)),base=pos.length/3
+  const id=Object.keys(offsets).length-1
+  for(let i=0;i<v.length;i++)pos.push(v[i]+offset[i%3])
+  for(let j of f)idx.push(base+j)
+  for(const [n,c] of colors){
+   const color=new T.Color('#'+c).toArray()
+   const skinTone=!old&&bone==='head'&&['bd9986','947d72','ac907f'].includes(c)
+   const parentIndex=Object.keys(offsets).indexOf(parent)
+   for(let j=0;j<n;j++){
+    col.push(...(skinTone?complexion(color,v,col.length-base*3,!name.startsWith('hero')):color))
+    const y=pos[col.length-2]
+    // Feather cloth and sleeve seams across adjoining bone influences.
+    let w=0,parentId=parentIndex
+    if(!old&&bone.startsWith('elbow'))w=.54*T.MathUtils.smoothstep(y-offset[1],-.08,.035)
+    if(!old&&bone==='hem'){w=T.MathUtils.smoothstep(y,.84,1.03);parentId=1}
+    if(!old&&name.startsWith('listener')&&bone==='body'){
+     const station=T.MathUtils.clamp(-pos[col.length-3]/.248,0,17.9999)
+     const i=Math.floor(station)
+     skin.push(1+i,2+i,0,0);weights.push(1+i-station,station-i,0,0)
+    }else{skin.push(id,Math.max(0,parentId),0,0);weights.push(1-w,w,0,0)}
+   }
+  }
+ }
+ const geo=new T.BufferGeometry()
+ geo.setIndex(idx);geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3))
+ geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
+ geo.computeVertexNormals();geo.computeBoundingSphere()
+ return cache[name]=geo
+}
 export function actor(name){
- const bones={},list=[],pos=[],col=[],idx=[],skin=[],weights=[]
- for(const [id,[parent,origin,v,f,colors]] of Object.entries(library[name])){
+ const parts=library[name],bones={},list=[]
+ for(const [id,[parent,origin]] of Object.entries(parts)){
   const b=bones[id]=new T.Bone()
   b.position.set(...origin);b.name=id
   if(parent)bones[parent].add(b)
-  if(!cache[name]){
-   const offset=b.getWorldPosition(new T.Vector3()).toArray(),base=pos.length/3
-   for(let i=0;i<v.length;i++)pos.push(v[i]+offset[i%3])
-   for(let j of f)idx.push(base+j)
-   for(const [n,c] of colors){
-    let a=new T.Color('#'+c).toArray()
-    for(let j=0;j<n;j++){col.push(...a);skin.push(list.length,0,0,0);weights.push(1,0,0,0)}
-   }
-  }
   list.push(b)
  }
- if(!cache[name]){
-  let geo=new T.BufferGeometry()
-  geo.setIndex(idx);geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('color',new T.Float32BufferAttribute(col,3))
-  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(skin,4));geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));geo.computeVertexNormals()
-  cache[name]=geo
+ const a=new T.SkinnedMesh(geometry(name,parts),new T.MeshStandardMaterial({vertexColors:true,roughness:name=='listener'?.24:name=='fox'?.47:.72}))
+ if(old)patina(a.material,name==='hero'?4:1)
+ else{
+  const surface=({hero:'coat',guard:'uniform',local:'uniform',fox:'fur',stag:'fur',shed:'planks',tenement:'concrete',listener:null})
+  finish(a.material,name in surface?surface[name]:'rust',({hero:2,guard:2,local:2,fox:2,stag:1.3})[name]||.53,true)
  }
- const a=new T.SkinnedMesh(cache[name],new T.MeshStandardMaterial({vertexColors:true,roughness:name=='fox'?.47:.72}))
- patina(a.material,name==='hero'?4:1);a.add(bones.body);a.bind(new T.Skeleton(list));a.b=bones;a.castShadow=true;a.frustumCulled=false
+ a.add(bones.body);a.bind(new T.Skeleton(list));a.b=bones;a.castShadow=true;a.frustumCulled=false
+ if(far[name]){
+  a.low=geometry(name+'Low',far[name]);a.high=a.geometry;a.name=name
+  moving.push(a)
+ }
  return a
+}
+const centre=new T.Vector3()
+export function selectDetail(camera,quality){
+ for(const a of moving){
+  if(!a.visible||!a.parent.visible)continue
+  a.getWorldPosition(centre)
+  const distance=camera.position.distanceTo(centre)
+  const cutoff=({hero:31,guard:23,fox:24,local:12,truck:24,van:22,stag:32,listener:26}[a.name]||18)
+  const range=cutoff*(quality<.86?.57:1)
+  a.geometry=distance<range?a.high:a.low
+  a.frustumCulled=true
+  if(!a.boundingSphere)a.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),6)
+ }
 }
 export function pose(a,t,phase,speed,mode='',effort=0){
  let b=a.b,S=Math.sin,C=Math.cos,m=Math.min(1,Math.abs(speed)/3.4),q=S(phase),breath=S(a.breathPhase??t*3)

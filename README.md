@@ -6,7 +6,7 @@ A woman in an ochre coat reaches a town that keeps time with the tide. A wordles
 
 ## Play
 
-Use a WebGL2 browser. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains the models and Three.js. No external assets are required.
+Use a current WebGL2 browser with gzip DecompressionStream support. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures and the three coastal paintings. No external assets are required.
 
 Start by moving right. The pursuit starts with your first step. A caught character returns to the last checkpoint in about a second. Checkpoints last for this play session. The build is silent pending audio approval.
 
@@ -22,12 +22,24 @@ Start by moving right. The pursuit starts with your first step. A caught charact
 
 When the crowd falls into step, keep conducting. Watch the overhead light and take shelter before the hall flashes. In the water, watch the fans and steam. Crouch and use to lift a stone. At the far end of the beach, press Use again to restart.
 
+## Artwork and comparisons
+
+[Original models](review/before/) and [rebuilt models](review/after/) share the same camera and lighting in the Three.js studio. Each subject has a 648 × 1152 full portrait and detail shot. The [game captures](shots/) show the guided camera at 540 × 960. These stills stage the action at fixed route positions.
+
+<img src="review/before/hero.jpg" width="23%" alt="Original coat"> <img src="review/after/hero.jpg" width="23%" alt="Rebuilt ochre coat"> <img src="review/before/fox.jpg" width="23%" alt="Original fox"> <img src="review/after/fox.jpg" width="23%" alt="Rebuilt fox">
+
+The Blender generator builds near and distant versions of the cast, including the four-wheel civilian truck and a separate van. Three.js binds the meshes to joints at load time. The Listener bends continuously along a chain of 19 joints. The original models.json is used only in the comparison studio.
+
+The JPEGs in [assets](assets/) are the supplied source images. The material shader preserves each model’s base tint and uses the surface photographs for color variation. At startup, materials.js estimates normal slopes and roughness variation from the photos. These channels are approximations. The headlands, harbor and town paintings scroll at separate rates and crossfade along the route.
+
 ## Build and verify
 
-- Blender 4.3 can regenerate the mesh library with `blender -b -P forge.py`. The generator exports indexed profiles and joint hierarchies to models.json. Three.js binds vertices to their joints and animates the rigs at runtime.
-- Run `node playtest.js` with Node 22+ to simulate both routes and test rewinds and cover. These tests exercise the rules directly. They do not measure a first playthrough or frame rate.
-- For the optional portrait capture tool install Playwright and provide Chromium at /usr/bin/chromium. With the local server running, `node capture.cjs marsh,1,1.36` saves a 540 × 960 frame using the game renderer. Arguments are name, route position and clock time. Captures stage the pose and scene state for review.
+- Blender 4.3 can regenerate the mesh packs with `blender -b -t 4 --python-exit-code 1 -P forge.py`. It writes near.gz, far.gz and coast.gz in assets. Serve these as raw binary files without a Content-Encoding header.
+- Run `node playtest.js` with Node 22+ to simulate both routes and test rewinds and cover. These tests exercise the rules directly.
+- For optional captures, install Playwright with `npm install --no-save playwright` and provide Chromium at /usr/bin/chromium. With the local server running, `node capture.cjs marsh,1,1.36` saves a frame using the game renderer. Arguments are name, route position and clock time.
+- Run `node capture.cjs --studio before,after hero guard fox stag listener local truck hero-face guard-face fox-face stag-face listener-face local-face truck-face` to refresh the portraits.
+- From a Git checkout with the undertow tag, run `python gallery.py` to write a standalone Hush-review.html one directory above the project. Run `node capture.cjs --gallery` to check all 21 comparisons.
 - Run `node capture.cjs --controls --offline` after packaging to exercise touch and keyboard controls on the standalone document served by the same local server.
-- The renderer reduces pixel density, reflection frequency, distant geometry, rain and shadow cost under sustained load. Physical phone performance has yet to be measured.
+- The renderer adjusts mesh detail, pixel density, reflection frequency, rain and shadow cost under sustained load. Physical phone performance has yet to be measured.
 
-The four playable checkpoints in Git are tagged `marsh`, `tide`, `resonance` and `undertow`. See [shots](shots/) for portrait frames.
+The five playable checkpoints in Git are tagged `marsh`, `tide`, `resonance`, `undertow` and `fidelity`.

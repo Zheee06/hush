@@ -1,6 +1,7 @@
+import {finish,landscape} from './materials.js'
 import * as T from 'three'
 import {Reflector} from 'three/examples/jsm/objects/Reflector.js'
-import {actor,patina} from './cast.js'
+import {actor,patina,selectDetail} from './cast.js'
 import {look} from './input.js'
 export const scene=new T.Scene(),camera=new T.PerspectiveCamera(43,1,.1,180),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 document.body.append(R.domElement)
@@ -56,19 +57,20 @@ gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}))
 sky.castShadow=false
-const twigs=new T.CylinderGeometry(1,1,1,3,1,true),cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,7),rock=new T.DodecahedronGeometry(),batches=new Map()
+const horizons=landscape(scene)
+const boards=new T.BoxGeometry(),trunk=new T.CylinderGeometry(1,1,1,9),twigs=new T.CylinderGeometry(1,1,1,3,1,true),cube=new T.BoxGeometry(),pole=new T.CylinderGeometry(1,1,1,7),rock=new T.DodecahedronGeometry(),batches=new Map()
 export function block(x,y,z,w,h,d,c=0x293845,rz=0,g=cube,rx=0,ry=0){
  if(!batches.has(g))batches.set(g,[])
  batches.get(g).push([new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(w,h,d)),new T.Color(c)])
 }
-export function line(x,y,z,X,Y,Z,r=.03,c=0x162533){
+export function line(x,y,z,X,Y,Z,r=.03,c=0x162533,g=pole){
  let a=new T.Vector3(X-x,Y-y,Z-z),o=new T.Object3D()
  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.clone().normalize())
  block((x+X)/2,(y+Y)/2,(z+Z)/2,r,a.length(),r,c,o.rotation.z,pole,o.rotation.x,o.rotation.y)
 }
 export function flush(group){
  for(let [g,items] of batches){
-  const o=put(new T.InstancedMesh(g,patina(new T.MeshStandardMaterial({roughness:.63,metalness:.12})),items.length),0,0,0,group)
+  const o=put(new T.InstancedMesh(g,finish(new T.MeshStandardMaterial({roughness:.54,metalness:g===boards||g===trunk?0:.15}),g===boards?'planks':g===trunk?'bark':g===rock?'concrete':g===twigs?null:'rust',g===trunk?.93:.55),items.length),0,0,0,group)
   items.forEach(([m,c],i)=>{o.setMatrixAt(i,m);o.setColorAt(i,c)})
   o.castShadow=o.receiveShadow=g!==twigs
   if(g===twigs){
@@ -134,7 +136,7 @@ export function terrain(end,decorate){
   chunks.push([x,o])
   let marsh=x<200,board=marsh&&[30,50,110,170].includes(x)
   if(!decorate?.(o,x)){
-   let mat=new T.MeshStandardMaterial({map:noise,bumpMap:noise,bumpScale:.07,color:marsh?0x344445:0x4d5b62,roughness:.36,metalness:.19})
+   let mat=finish(new T.MeshStandardMaterial({color:marsh?0x313f41:0x44565f,roughness:.34,metalness:.14}),marsh?'mud':'concrete',marsh?.99:.59)
    let ground=mesh(new T.BoxGeometry(20,.6,marsh?3.4:11,64,1,16),mat,x,board?-.71:-.31,0,o)
    const pts=ground.geometry.attributes.position
    for(let i=0;i<pts.count;i++){
@@ -148,7 +150,7 @@ export function terrain(end,decorate){
    if(board){
     for(let i=0;i<60;i++){
      let a=start+i/3
-     block(a,-.08+rand()*.04,0,.312,.134,2.46+rand()*.45,rand()>.5?0x3e4749:0x475051,0,cube,.036*rand(),.041*rand())
+     block(a,-.08+rand()*.04,0,.312,.134,2.46+rand()*.45,rand()>.5?0x3e4749:0x475051,0,boards,.036*rand(),.041*rand())
      if(i%8==0)for(let s of [-1,1])block(a,s==1?-.31:.05,s*1.14,.094,1+rand()*.66,.097,0x26353a,rand()*.16,pole)
     }
    }
@@ -156,7 +158,7 @@ export function terrain(end,decorate){
     for(let j=0;j<210;j++)block(start+rand()*20,-.22,rand()>.47?-2-rand()*6:1.5+rand()*1.4,.15+rand(),.18+rand()*.26,.23+rand(),0x27383e,rand()*.28,rock)
     for(let j=0;j<8;j++){
      let a=start+rand()*20,z=-7-rand()*26,h=4+rand()*10
-     line(a,-.4,z,a+.6,h,z,.125)
+     line(a,-.4,z,a+.6,h,z,.125,0x253640,trunk)
      for(let k=0;k<8;k++){
       let y=h*(.2+k*.096),s=(rand()-.5)*4
       line(a+y*.6/h,y,z,a+s,y+2,z+.38,.04)
@@ -179,7 +181,7 @@ export function terrain(end,decorate){
     let l=glow(a,11.78,-4,1.3,1.3,.9,o);lamps.push(l)
    }
    if(start%80===0&&start<980)tower(start+11,-42,23)
-   for(let j=0;j<9;j++)block(start+rand()*20,1,-46-rand()*43,7,4+rand()*7,12,0x334352,0,rock)
+   for(let j=0;j<9;j++)block(start+rand()*20,-.8,-46-rand()*43,7,1+rand()*2,12,0x334352,0,rock)
   }
   flush(o)
  }
@@ -239,6 +241,7 @@ export function view(s,dt,snap){
  scene.fog.color.setHex(lab?0x416175:0xa5beca)
  hemi.intensity=lab?.91:1.62;fill.intensity=lab?.64:1.24
  const indoor=lab||x>700&&x<810
+ horizons(x,dawn,indoor)
  dust.visible=indoor
  dust.position.set(x+sin(t*.43),sin(t*.62)*.76,0)
  rain.visible=!indoor&&dawn<.4
@@ -262,5 +265,5 @@ export function view(s,dt,snap){
  let swing=chasing?-4.3+reveal*5.4:lab?-2:2.65
  camera.position.lerp(new T.Vector3(x+swing+clamp(look.x*16,-5,5), (chasing?2.22:3.94)+wide*2.7+clamp(look.y*12,-2,4),dist),f)
  camera.lookAt(x+(chasing?-1.18:lab?-1.6:1.32),1.94+wide*.81,0)
- R.render(scene,camera)
+ selectDetail(camera,quality);R.render(scene,camera)
 }

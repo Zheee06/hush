@@ -88,6 +88,7 @@ export function action(s){
  cord.position.y=f.rope?4.3:0
  let u=f.crash?1:Math.min(1,(s.roll||0)/4.8)
  lorry.position.set(477+24*u*u,.86*(1-u*u),-1.14);lorry.rotation.z=-.037
+ for(let i=0;i<4;i++)lorry.b["wheel"+i].rotation.z=-24*u*u/.53
  brake.visible=!f.brake
  const a=t%6/6
  wave.visible=x>697&&x<810;wave.position.x=x+8-19*Math.min(1,a*5);wave.material.opacity=1.65*Math.max(0,1-a*6)
