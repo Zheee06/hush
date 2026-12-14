@@ -1,12 +1,12 @@
 # Hush
 
-A woman in an ochre coat reaches a town that keeps time with the tide. A wordless Three.js adventure for portrait phones and desktop browsers.
+A woman in an ochre coat reaches a town that keeps time with the tide. A Three.js adventure for portrait phones and desktop browsers.
 
 <img src="shots/marsh.jpg" width="23%" alt="A beam crosses the marsh"> <img src="shots/road.jpg" width="23%" alt="Searchlight on the road"> <img src="shots/stag.jpg" width="23%" alt="The tagged stag"> <img src="shots/lab.jpg" width="23%" alt="Pumps over deep water">
 
 ## Play
 
-Use a current WebGL2 browser with gzip DecompressionStream support. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures and the three coastal paintings. No external assets are required.
+Use a current WebGL2 browser with gzip DecompressionStream support. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures the three coastal paintings and all 69 MP3 recordings. No external assets are required.
 
 Start by moving right. The pursuit starts with your first step. A caught character returns to the last checkpoint in about a second. Checkpoints last for this play session. Your first key press or touch enables sound.
 
@@ -26,9 +26,11 @@ When the crowd falls into step, keep conducting. Watch the overhead light and ta
 
 The audio engine follows the simulation clock at 80 BPM, with a six-second pump and pulse cycle. It layers breath and surface sounds, triggers the PA near the speaker poles and cuts to silence before the secret ending. The six announcements use a library narrator with a bandpass filter and delayed reflection.
 
-This checkout contains the mixer and offline sound sketches. The 69 production recordings are separate. Without them the game uses synthesized effects, music and the browser’s English speech voice when available. The [cue list](audio-plan.json) gives the exact filenames without the .mp3 extension.
+The [cue list](audio-plan.json) binds the mixer to 69 original ElevenCreative MP3s. The [source map](audio/sound-map.csv) records each file’s node and generation IDs. Both the served game and portable game play these recordings exclusively. A failed decode leaves that cue silent and reports an error in the console.
 
-To install a complete set of exported MP3 files, run `python edition.py /path/to/recordings` from this folder. It validates the bank and copies it into audio/. Run `python standalone.py` to embed all installed MP3s in Hush.html. Keep private download links outside the repository.
+The 21 designated loops and the repeating finale theme use short equal-power crossfades in decoded audio. The mixer compensates for the overlap in playback speed to hold the intended period. The original MP3s remain unchanged.
+
+Run `python verify_audio.py` to check the inventory and SHA-256 hashes. The standalone build runs the same verification before embedding the MP3s. With the server and Playwright set up as below, `node audio-test.cjs` decodes the bank and checks repeated loop boundaries in Chromium at 44.1 and 48 kHz. It also exercises the mixer during rewinds, the regular ending, the silent interval and restart.
 
 ## Artwork and comparisons
 
@@ -50,4 +52,4 @@ The JPEGs in [assets](assets/) are the supplied source images. The material shad
 - Run `node capture.cjs --controls --offline` after packaging to exercise touch and keyboard controls on the standalone document served by the same local server.
 - The renderer adjusts mesh detail, pixel density, reflection frequency, rain and shadow cost under sustained load. Physical phone performance has yet to be measured.
 
-The six playable checkpoints in Git are tagged `marsh`, `tide`, `resonance`, `undertow`, `fidelity` and `sound`.
+The seven playable checkpoints in Git are tagged `marsh`, `tide`, `resonance`, `undertow`, `fidelity`, `sound` and `recordings`.

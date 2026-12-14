@@ -1,10 +1,7 @@
-import {sketch,lines} from './fallback.js'
+import {recording} from './recordings.js'
 // The simulation clock drives both bars of the 80 BPM broadcast cycle.
-// The packager replaces this map with data URLs in the portable edition.
-const embedded = {}
-const portable=import.meta.url.startsWith("data:")
 const cache = new Map(), beds = new Map(), active = new Set(), spoken = new Set()
-let ctx, bus, limiter, previous, generation=0
+let ctx, bus, limiter, previous, generation=0, checkpoint=-1
 const cycle=6
 const footfalls=new Set('wood mud stone metal gravel shallow wade boots paws hoof cloth'.split(' '))
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -23,15 +20,10 @@ const groups=[
  [915,'pa6 theme swell birds']
 ]
 function load(id){
- if(!cache.has(id))cache.set(id,(async()=>{
-  try{
-   const url=embedded[id]||window.hushBank?.[id]
-   if(!url&&portable)return sketch(ctx,id)
-   const res=await fetch(url||'audio/'+id+'.mp3')
-   if(!res.ok)throw Error(res.status)
-   return await ctx.decodeAudioData(await res.arrayBuffer())
-  }catch(err){return sketch(ctx,id)}
- })())
+ if(!cache.has(id))cache.set(id,recording(ctx,id).catch(error=>{
+  console.error('Unable to play Hush cue',id,error)
+  return null
+ }))
  return cache.get(id)
 }
 function unlock(){
@@ -55,7 +47,6 @@ function resetBus(){
  generation++
  const old=bus
  if(old){
-  window.speechSynthesis?.cancel()
   old.gain.setTargetAtTime(0,ctx.currentTime,.009)
   for(const node of active)node.stop(ctx.currentTime+.07)
   setTimeout(()=>old.disconnect(),130)
@@ -66,21 +57,19 @@ function resetBus(){
  bus.connect(limiter)
 }
 async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
- const ticket=generation, time=ctx.currentTime, buffer=await load(id)
- if(ticket!==generation)return
- if(!buffer){
-  if(/^pa\d$/.test(id)&&window.speechSynthesis){
-   const speech=new SpeechSynthesisUtterance(lines[Number(id.slice(2))-1])
-   speech.lang='en-GB';speech.volume=.38;speech.rate=.84;speech.pitch=.91
-   window.speechSynthesis.speak(speech)
-  }
-  return
- }
+ const ticket=generation, time=ctx.currentTime, track=await load(id)
+ if(ticket!==generation||!track)return
+ const {buffer,loopStart,period}=track
  if(!bed&&ctx.currentTime-time>1&&!/^pa\d$/.test(id))return
  if(bed&&beds.get(id)!==bed)return
  const src=ctx.createBufferSource(), gain=ctx.createGain()
  src.buffer=buffer
  src.loop=!!bed
+ if(bed){
+  src.loopStart=loopStart
+  src.loopEnd=buffer.duration
+  rate=track.rate
+ }
  src.playbackRate.value=rate
  let out=src
  if(/^pa\d$/.test(id)){
@@ -101,7 +90,8 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
   gain.gain.setTargetAtTime(volume,ctx.currentTime,.08)
  }
  src.onended=()=>{active.delete(src);src.disconnect();gain.disconnect()}
- const offset=bed?(Math.max(0,phase+ctx.currentTime-time)*rate)%buffer.duration:0
+ const elapsed=Math.max(0,phase+ctx.currentTime-time)
+ const offset=bed?(elapsed%period)*rate+(elapsed<period?0:loopStart):0
  src.start(0,offset)
  active.add(src)
  // Keep a single step per contact even when a source take contains a tail.
@@ -144,6 +134,13 @@ export function sound(s){
  const beat=(d,offset=0)=>Math.floor((t-offset)/d)>Math.floor((p.t-offset)/d)
  const cross=a=>p.x<a&&x>=a
  const start=flag=>f[flag]&&!p.flags[flag]
+ // Discard old decoded samples as the journey advances, keeping active beds.
+ if(s.cp!==checkpoint){
+  checkpoint=s.cp
+  const needed=new Set(['sting','rewind','cloth','effort','land','calm','strain','panic','throw','hit'])
+  for(const [at,names] of groups)if(at>=x-150&&at<=x+30)for(const id of names.split(' '))needed.add(id)
+  for(const id of cache.keys())if(!needed.has(id)&&!beds.has(id))cache.delete(id)
+ }
  for(const [at,names] of groups)if(x>=at&&x<=at+90)for(const name of names.split(' '))if(!cache.has(name))load(name)
  if(s.black>0){
   if(!(p.black>0)){resetBus();play('sting',.65)}

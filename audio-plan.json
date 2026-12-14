@@ -3,406 +3,552 @@
     "id": "calm",
     "label": "Woman · Breathing, calm",
     "seconds": 9,
-    "loop": true
+    "loop": true,
+    "file": "breath_calm_loop.mp3",
+    "sha256": "a4578762f6349558efe2a90b167a7a2bff4232028abf06268401aa82b286b909"
   },
   {
     "id": "strain",
     "label": "Woman · Breathing, strained",
     "seconds": 9,
-    "loop": true
+    "loop": true,
+    "file": "breath_strained_loop.mp3",
+    "sha256": "8b110a05bfd313e5f426f08244e01f59791a668bc5a4d37808e5ad722473c779"
   },
   {
     "id": "panic",
     "label": "Woman · Breathing, panic",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "breath_panic_loop.mp3",
+    "sha256": "91aa94d9d6890161bc15edf8088e9e65e08662136a9eff645e006567cc011ba3"
   },
   {
     "id": "heart",
     "label": "Woman · Heartbeat",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "heartbeat_loop.mp3",
+    "sha256": "4168514624c4381f2729f01d76743af760667c06f36af6fd99433934e97f1cca"
   },
   {
     "id": "cloth",
     "label": "Woman · Coat rustle",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "cloth_coat_rustle.mp3",
+    "sha256": "6d919370ad3a7e376306593a55861d73591760065dd1d15f53f4dab63172421b"
   },
   {
     "id": "wood",
     "label": "Woman · Steps on wood",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_wood_boardwalk.mp3",
+    "sha256": "9663b8dcda3e04925b3573f2c65a7d5a20ab7246a38be5abcd3eea87b586c4be"
   },
   {
     "id": "mud",
     "label": "Woman · Steps in mud",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_mud.mp3",
+    "sha256": "dd836e5cb7cb9f98ba1fdf48738f1decdfa9dd4e246fa9bb00055f2e3fc0a91e"
   },
   {
     "id": "stone",
     "label": "Woman · Steps on wet stone",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_wet_stone.mp3",
+    "sha256": "cb4f4af05c7e37c846f24ffc5a4d47b2722bf121a52c06d4750ff018b2b2f916"
   },
   {
     "id": "metal",
     "label": "Woman · Steps on metal grating",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_metal_grate.mp3",
+    "sha256": "03f158f96bac11b74911070d87c7005119544c34edabb905d6c93434c0b8fc8d"
   },
   {
     "id": "gravel",
     "label": "Woman · Steps on gravel",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_gravel.mp3",
+    "sha256": "eaece5836f38475ca5e1f81c22392bcab46c3a6d30fb1c307a2a7058c88899ed"
   },
   {
     "id": "shallow",
     "label": "Woman · Steps in shallow water",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_shallow_puddle.mp3",
+    "sha256": "bd8d4bfcd546a2f7d73148a780fb6b9d33237439b06849b0fd6f69c6791f4d76"
   },
   {
     "id": "wade",
     "label": "Woman · Deep wading",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "step_deep_wading.mp3",
+    "sha256": "96782d223891b5e8dc160d27a0d4d6572f06fcfe9d869e6fa45ca81fad207c13"
   },
   {
     "id": "splash",
     "label": "Woman · Entry splash",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "water_entry_splash.mp3",
+    "sha256": "220a443b69b1655b89e0b79977634f3d68f4ad3d31c6fa974a6d5d8d356f7084"
   },
   {
     "id": "effort",
     "label": "Woman · Wordless climbing effort",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "climb_grunt.mp3",
+    "sha256": "a6ec430fa5e5e56dd5891828adf0af2a3ff03f4ff87e937341ca4ea4e8adc927"
   },
   {
     "id": "land",
     "label": "Woman · Landing thud",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "land_boots.mp3",
+    "sha256": "8db5baaec542964f14671ff57c21c975dfacf4a8650d61286be7bc6191b42005"
   },
   {
     "id": "stroke",
     "label": "Woman · Swimming strokes",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "swim_strokes_loop.mp3",
+    "sha256": "4f58051405c4345d9e8ab3ca98f6df3362c87953671e7ddc515acc06962209e1"
   },
   {
     "id": "boots",
     "label": "Patrol · Heavy boots",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "guard_boot_stomp.mp3",
+    "sha256": "0304c584db3a10f399478ef2e2da56e8b8bd6cf6027cb39df645716987359c67"
   },
   {
     "id": "radio",
     "label": "Patrol · Indistinct radio chatter",
     "seconds": 5,
-    "loop": false
+    "loop": false,
+    "file": "guard_radio_chatter.mp3",
+    "sha256": "d79b575dacc5ccc748fee8aae9b99990a7d6bdb7ee3b54bc4b12eb667aea1fb6"
   },
   {
     "id": "whistle",
     "label": "Patrol · Whistle",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "guard_whistle.mp3",
+    "sha256": "6eeef2beffbdae0ddeb4e3f063c96835a04d13ee2815a4e483a3b5f7cee9e72b"
   },
   {
     "id": "click",
     "label": "Patrol · Flashlight clicks",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "flashlight_click.mp3",
+    "sha256": "53f07cd4242653495523033a11060867c1d1f20ebf495cb65737840277565307"
   },
   {
     "id": "shout",
     "label": "Patrol · Wordless shouted alert",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "guard_alarm_shout.mp3",
+    "sha256": "7f5078e57a8efa25107b8c83fa1950dc16a7415c5f2c1e7a4184a3a151410721"
   },
   {
     "id": "idle",
     "label": "Vehicles · Truck idle",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "truck_idle_loop.mp3",
+    "sha256": "0d9dc2fa8bd1baa6d807cc796343f905371d27f6376306ef6b28744321e4ef39"
   },
   {
     "id": "start",
     "label": "Vehicles · Engine ignition",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "truck_ignition.mp3",
+    "sha256": "8d29358230ebbca1cbaffc4cc9a4a3bdc2a10b818b1f8d7ef09d174f55e21020"
   },
   {
     "id": "tyres",
     "label": "Vehicles · Tyres on wet asphalt",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "tyres_wet_road_loop.mp3",
+    "sha256": "b7e843dde9fa8db1153ed95c5bce1e331aec0259ac5754732184a700502578c2"
   },
   {
     "id": "servo",
     "label": "Vehicles · Searchlight servo",
     "seconds": 4,
-    "loop": true
+    "loop": true,
+    "file": "searchlight_servo_loop.mp3",
+    "sha256": "566a807b439b5b280c2435eb48921109474010db75fa68a6b42d64c92b6d963c"
   },
   {
     "id": "brake",
     "label": "Vehicles · Handbrake release",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "handbrake_release.mp3",
+    "sha256": "da11ce5ad85a3aaf8fb392d67adea914742b996840f5a29b63d0353f83388ba5"
   },
   {
     "id": "roll",
     "label": "Vehicles · Unpowered downhill roll",
     "seconds": 5,
-    "loop": false
+    "loop": false,
+    "file": "truck_rolling_downhill.mp3",
+    "sha256": "706da78c6aa56b3c3758135e72e52152af76956e012091aabd8ceb3345b3bc97"
   },
   {
     "id": "crash",
     "label": "Vehicles · Gate crash",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "gate_crash.mp3",
+    "sha256": "b5b6d0cfdeecd522ab6c9f4c38decbdf4e88c59122a5568a098c62fb3d54449b"
   },
   {
     "id": "pant",
     "label": "Animals · Fox breathing",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "fox_panting_loop.mp3",
+    "sha256": "4dee45b53d5470c96c1bfda373075ce24e3ced2859d272bd30dba6bb4323e149"
   },
   {
     "id": "yip",
     "label": "Animals · Pack yips",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "fox_yaps.mp3",
+    "sha256": "1b9edc08e3cfc0dce4e1ea0b3af659cb44f1a2d73c26cda40c12472c232e2513"
   },
   {
     "id": "howl",
     "label": "Animals · Distant howl",
     "seconds": 4,
-    "loop": false
+    "loop": false,
+    "file": "fox_howl.mp3",
+    "sha256": "6fdf35423f48ab3c64336335370e970b89ea6795cd2dd3f0e207437e53ea0134"
   },
   {
     "id": "paws",
     "label": "Animals · Paws in mud",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "fox_paws_mud.mp3",
+    "sha256": "22393f9e15c4abb75ef5ef89f61ce53dc89822875cd4119d59494815b8683ca1"
   },
   {
     "id": "snort",
     "label": "Animals · Stag snort",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "stag_snort.mp3",
+    "sha256": "99ef0f6cb099b8a5320c33b7dbcc59aba839cce0efd16c836e5ffcb49d96bd9d"
   },
   {
     "id": "hoof",
     "label": "Animals · Hooves",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "stag_hooves.mp3",
+    "sha256": "d4315ae73cf061371d0cd6bfbf7c4454edf5b85ca54b7f69c73cf6994a23b46c"
   },
   {
     "id": "bellow",
     "label": "Animals · Stag bellow",
     "seconds": 4,
-    "loop": false
+    "loop": false,
+    "file": "stag_bellow.mp3",
+    "sha256": "29ea505ad1642c1144196d1938239fef00abbc67329a6d88572d9b8f58794611"
   },
   {
     "id": "call",
     "label": "Animals · Listener underwater call",
     "seconds": 6,
-    "loop": false
+    "loop": false,
+    "file": "listener_call.mp3",
+    "sha256": "6b5f31c01dfef67ff29081d4b17d1b56df21de6d3ba6e1bc4840294c7f7371d7"
   },
   {
     "id": "wings",
     "label": "Animals · Startled wings, no calls",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "birds_wingbeats.mp3",
+    "sha256": "eaa212e7f8367c85f6ec349f856e8bbfba8943e16e164f2e6f4e772829a2bc0a"
   },
   {
     "id": "birds",
     "label": "Animals · Secret birdsong",
     "seconds": 12,
-    "loop": true
+    "loop": true,
+    "file": "birdsong_dawn_loop.mp3",
+    "sha256": "d296bd84c6b93055ed7548ecc4331492296df3264ecb8581e4849211c9bb83d3"
   },
   {
     "id": "rain",
     "label": "Coast and machinery · Fine rain",
     "seconds": 12,
-    "loop": true
+    "loop": true,
+    "file": "rain_loop.mp3",
+    "sha256": "35141d93396f6dad94413be4221d54351aeaaba6b0f94f03a410cd2999f59662"
   },
   {
     "id": "wind",
     "label": "Coast and machinery · Offshore wind",
     "seconds": 12,
-    "loop": true
+    "loop": true,
+    "file": "wind_loop.mp3",
+    "sha256": "5b40d8a39196166d29cd193415da588f433d71b28d80986caf8e136d5ff06342"
   },
   {
     "id": "reeds",
     "label": "Coast and machinery · Reed movement",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "reeds_loop.mp3",
+    "sha256": "9390e5739d27df115723f4f99e58a66e8609bc36c789e1aae942267bd3b9377b"
   },
   {
     "id": "drip",
     "label": "Coast and machinery · Water drips",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "drips_loop.mp3",
+    "sha256": "0592e2da7826ffc09c9d670f662254e29347c879ecb1542819ba0539cf284f31"
   },
   {
     "id": "machine",
     "label": "Coast and machinery · Distant machinery",
     "seconds": 12,
-    "loop": true
+    "loop": true,
+    "file": "generators_distant_loop.mp3",
+    "sha256": "55f903520a9528acefc4750c7b1e2fdcf9605643a84456d2ec30a61aab0a4fd3"
   },
   {
     "id": "pump",
     "label": "Coast and machinery · Pump surge",
     "seconds": 4,
-    "loop": false
+    "loop": false,
+    "file": "pump_roar.mp3",
+    "sha256": "06bb5d70c3a007f903028bf08c029d6d7c782d9632de2367c3fc53d0f90fe902"
   },
   {
     "id": "water",
     "label": "Coast and machinery · Underwater room tone",
     "seconds": 9,
-    "loop": true
+    "loop": true,
+    "file": "underwater_ambience_loop.mp3",
+    "sha256": "5a707b50cd8fa9ed4e64a70df943e658f0ca828ac21ba96e978d3dd6a1d3e69e"
   },
   {
     "id": "fence",
     "label": "Coast and machinery · Fence rattle",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "fence_rattle.mp3",
+    "sha256": "95d3496345eee1bd96c71ec0dc9ff2b42586bf36e3b8f5ff26b116b1d798393b"
   },
   {
     "id": "crate",
     "label": "Coast and machinery · Crate scrape",
     "seconds": 3,
-    "loop": true
+    "loop": true,
+    "file": "crate_drag_loop.mp3",
+    "sha256": "e8317514aad81f1d94f13497ceba26fe3b1671d76ffeb4211d40422555698569"
   },
   {
     "id": "rope",
     "label": "Coast and machinery · Rope snap",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "rope_snap.mp3",
+    "sha256": "9c7d2dccc8293866f9ac12c1fe5c1bb57e9c116b3e0a64e65224a653d90100fc"
   },
   {
     "id": "bell",
     "label": "Coast and machinery · Bell decay",
     "seconds": 5,
-    "loop": false
+    "loop": false,
+    "file": "bell_strike.mp3",
+    "sha256": "39888cfd31d5adc14805842b6c3a7841e25427d1d565e9f662a08b4095e42066"
   },
   {
     "id": "throw",
     "label": "Coast and machinery · Dart release",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "dart_throw.mp3",
+    "sha256": "b6caa31abef8a3e246a7132edabb50800d01917a3d5b6e25c8015327d98aeb4a"
   },
   {
     "id": "hit",
     "label": "Coast and machinery · Dart on fitting",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "dart_hit_metal.mp3",
+    "sha256": "8c914e1401674f4ad054718323e7e2dec7cb482caac2965923a4a1a792bd5adf"
   },
   {
     "id": "fork",
     "label": "Coast and machinery · Fork strike and decay",
     "seconds": 6,
-    "loop": false
+    "loop": false,
+    "file": "tuning_fork_strike.mp3",
+    "sha256": "c181bd8f156026fccb580551e3115b6c6cb089cb7896fa7ed47b4a076c6a36f2"
   },
   {
     "id": "crowd",
     "label": "Coast and machinery · Crowd shuffle",
     "seconds": 6,
-    "loop": true
+    "loop": true,
+    "file": "crowd_lockstep_loop.mp3",
+    "sha256": "ff94601ef9eefd4e3bdd02eba2093ecde5cd6d4e10d4c0499899e1ce4d043968"
   },
   {
     "id": "shore",
     "label": "Coast and machinery · Shore wash",
     "seconds": 9,
-    "loop": true
+    "loop": true,
+    "file": "beach_waves_loop.mp3",
+    "sha256": "e520b67a4010cf26dca52b247fef524fbf96851c8dad16e5911078ab6be42285"
   },
   {
     "id": "gear",
     "label": "Coast and machinery · Gear engagement",
     "seconds": 2,
-    "loop": false
+    "loop": false,
+    "file": "gear_engage.mp3",
+    "sha256": "9944f30e0ffb026364522c425de37ee6abee599efc449f2efd087a29d8ee54f5"
   },
   {
     "id": "lever",
     "label": "Coast and machinery · Lever strain",
     "seconds": 3,
-    "loop": false
+    "loop": false,
+    "file": "lever_pull.mp3",
+    "sha256": "64a3e7f9b4aeb5725021cb271d2667c3bc1a2278b3585012cd7cedf73893e477"
   },
   {
     "id": "drone",
     "label": "Broadcast and transitions · Low drone",
     "seconds": 12,
-    "loop": true
+    "loop": true,
+    "file": "broadcast_drone_loop.mp3",
+    "sha256": "fe1c118c081387f55852ca968df0ec5f783142b251e9b76475fab92ac7d7d538"
   },
   {
     "id": "pulse",
     "label": "Broadcast and transitions · Pulse with six-second tail",
     "seconds": 6,
-    "loop": false
+    "loop": false,
+    "file": "pulse_hit_6s.mp3",
+    "sha256": "6009b9c3be8865ff6fca70e28bbd633de220bc81e326b643765f0b381b49d280"
   },
   {
     "id": "sting",
     "label": "Broadcast and transitions · Caught sting",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "caught_sting.mp3",
+    "sha256": "f37e13b5b9314645cf0cff719c52145afdb85760f3807fe4e4b1006bf6d43958"
   },
   {
     "id": "rewind",
     "label": "Broadcast and transitions · Rewind whoosh",
     "seconds": 1,
-    "loop": false
+    "loop": false,
+    "file": "rewind_whoosh.mp3",
+    "sha256": "7ba9575d00d0e08302f677844474702ee0a54d38db26a092a41284258dc2e9e2"
   },
   {
     "id": "swell",
     "label": "Broadcast and transitions · Final swell",
     "seconds": 6,
-    "loop": false
+    "loop": false,
+    "file": "finale_swell.mp3",
+    "sha256": "eac5ea18c1636f4848b0ebab0a59ab3748ba844a9a5492f818c6096b0ec65af9"
   },
   {
     "id": "hush",
     "label": "Hush motif · instrumental loop",
-    "seconds": 60
+    "seconds": 60,
+    "file": "music_hush_theme_loop.mp3",
+    "sha256": "ced01f9b276990fcfe0c4bce01032223175119e16302399c658be9ff8f3d381b",
+    "loop": true
   },
   {
     "id": "theme",
     "label": "Woman’s theme · instrumental reprise",
-    "seconds": 60
+    "seconds": 60,
+    "file": "music_hero_theme_ending.mp3",
+    "sha256": "1ed0db9b551bcd101ab2c8e455639b45e8d5c4664670656fdb57a84e2b03e42d",
+    "loop": true
   },
   {
     "id": "pa1",
     "label": "PA 1 · “Please keep to the painted line.”",
-    "text": "Please keep to the painted line."
+    "text": "Please keep to the painted line.",
+    "file": "pa_please_keep_to_the_painted_line.mp3",
+    "sha256": "7caf8dbb7b6a5dcd825f6445e857c4ef4b8c184395d18e51028cce09b01a6c66",
+    "loop": false
   },
   {
     "id": "pa2",
     "label": "PA 2 · “The tide will wait for you.”",
-    "text": "The tide will wait for you."
+    "text": "The tide will wait for you.",
+    "file": "pa_the_tide_will_wait_for_you.mp3",
+    "sha256": "2f5f7adcf392dda9cc81ee826d9cdb796ac63cbe85bf33a259a4b564049087c9",
+    "loop": false
   },
   {
     "id": "pa3",
     "label": "PA 3 · “Breathe when the water rises.”",
-    "text": "Breathe when the water rises."
+    "text": "Breathe when the water rises.",
+    "file": "pa_breathe_when_the_water_rises.mp3",
+    "sha256": "8b07301a6b4d9c84e665236517fe3c8b1d598217f70c4fcc3bcbfc3fb092f7fb",
+    "loop": false
   },
   {
     "id": "pa4",
     "label": "PA 4 · “There is room for everyone.”",
-    "text": "There is room for everyone."
+    "text": "There is room for everyone.",
+    "file": "pa_there_is_room_for_everyone.mp3",
+    "sha256": "61c68ea331d7943865e5428da0d6e53c76d439fdf2cf877919350ff4d5442f44",
+    "loop": false
   },
   {
     "id": "pa5",
     "label": "PA 5 · “Please return your shadow.”",
-    "text": "Please return your shadow."
+    "text": "Please return your shadow.",
+    "file": "pa_please_return_your_shadow.mp3",
+    "sha256": "2b95a010e1fc700b14dc656986b2551cd54d1a0a2bef1eeb81e5b1ad972919d9",
+    "loop": false
   },
   {
     "id": "pa6",
     "label": "PA 6 · “You may open your eyes now.”",
-    "text": "You may open your eyes now."
+    "text": "You may open your eyes now.",
+    "file": "pa_you_may_open_your_eyes_now.mp3",
+    "sha256": "7d67be7f4780e937781031afa945422fe3d6f8f4403361092fab429a0204e84b",
+    "loop": false
   }
 ]

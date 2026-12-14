@@ -1,5 +1,6 @@
 """Package the game as a single local HTML document after npm ci."""
 from pathlib import Path
+from verify_audio import recordings
 import base64,json,mimetypes
 def module(js):
     return 'data:text/javascript;base64,'+base64.b64encode(js.encode()).decode()
@@ -7,12 +8,9 @@ three=Path('node_modules/three')
 modules={'three-core':module((three/'build/three.core.min.js').read_text()),
          'three':module((three/'build/three.module.min.js').read_text().replace('./three.core.min.js','three-core')),
          'three/examples/jsm/objects/Reflector.js':module((three/'examples/jsm/objects/Reflector.js').read_text())}
-for name in ['input','fallback','sound','materials','cast','coast','town','lab','yard','rules','main']:
+for name in ['input','recordings','sound','materials','cast','coast','town','lab','yard','rules','main']:
     js=Path(name+'.js').read_text()
     js=js.replace("from './","from 'hush/")
-    if name=='sound':
-        bank={k.stem:'data:audio/mpeg;base64,'+base64.b64encode(k.read_bytes()).decode() for k in Path('audio').glob('*.mp3')}
-        js=js.replace("const embedded = {}", "const embedded = "+json.dumps(bank))
     if name=='cast':
         sources={k.stem:'data:application/octet-stream;base64,'+base64.b64encode(k.read_bytes()).decode() for k in Path('assets').glob('*.gz')}
         js=js.replace("const r=await fetch(url)","const r=await fetch("+json.dumps(sources)+"[url.split('/').pop().split('.')[0]])")
@@ -23,6 +21,7 @@ for name in ['input','fallback','sound','materials','cast','coast','town','lab',
     modules['hush/'+name+'.js']=module(js)
 doc=Path('index.html').read_text().split('<script type=importmap>')[0]
 doc+='<!--\n'+(three/'LICENSE').read_text()+'\n-->'
+doc+='<script id="recordings" type="application/json">'+json.dumps(recordings(embed=True))+'</script>'
 doc+='<script type=importmap>'+json.dumps({'imports':modules})+'</script>'
 doc+='<script type=module>import "hush/main.js"</script></html>'
 Path('Hush.html').write_text(doc)
