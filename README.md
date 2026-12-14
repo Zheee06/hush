@@ -8,7 +8,7 @@ A woman in an ochre coat reaches a town that keeps time with the tide. A wordles
 
 Use a current WebGL2 browser with gzip DecompressionStream support. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures and the three coastal paintings. No external assets are required.
 
-Start by moving right. The pursuit starts with your first step. A caught character returns to the last checkpoint in about a second. Checkpoints last for this play session. The build is silent pending audio approval.
+Start by moving right. The pursuit starts with your first step. A caught character returns to the last checkpoint in about a second. Checkpoints last for this play session. Your first key press or touch enables sound.
 
 | Action | Phone | Keyboard and mouse |
 |---|---|---|
@@ -22,9 +22,17 @@ Start by moving right. The pursuit starts with your first step. A caught charact
 
 When the crowd falls into step, keep conducting. Watch the overhead light and take shelter before the hall flashes. In the water, watch the fans and steam. Crouch and use to lift a stone. At the far end of the beach, press Use again to restart.
 
+## Sound
+
+The audio engine follows the simulation clock at 80 BPM, with a six-second pump and pulse cycle. It layers breath and surface sounds, triggers the PA near the speaker poles and cuts to silence before the secret ending. The six announcements use a library narrator with a bandpass filter and delayed reflection.
+
+This checkout contains the mixer and offline sound sketches. The 69 production recordings are separate. Without them the game uses synthesized effects, music and the browser’s English speech voice when available. The [cue list](audio-plan.json) gives the exact filenames without the .mp3 extension.
+
+To install a complete set of exported MP3 files, run `python edition.py /path/to/recordings` from this folder. It validates the bank and copies it into audio/. Run `python standalone.py` to embed all installed MP3s in Hush.html. Keep private download links outside the repository.
+
 ## Artwork and comparisons
 
-[Original models](review/before/) and [rebuilt models](review/after/) share the same camera and lighting in the Three.js studio. Each subject has a 648 × 1152 full portrait and detail shot. The [game captures](shots/) show the guided camera at 540 × 960. These stills stage the action at fixed route positions.
+[Original models](review/before/) and [rebuilt models](review/after/) share the same camera and lighting in the Three.js studio. Each subject has a 648 × 1152 full portrait and detail shot. The [game captures](screens/) show the guided camera at 540 × 960. These stills stage the action at fixed route positions.
 
 <img src="review/before/hero.jpg" width="23%" alt="Original coat"> <img src="review/after/hero.jpg" width="23%" alt="Rebuilt ochre coat"> <img src="review/before/fox.jpg" width="23%" alt="Original fox"> <img src="review/after/fox.jpg" width="23%" alt="Rebuilt fox">
 
@@ -42,4 +50,4 @@ The JPEGs in [assets](assets/) are the supplied source images. The material shad
 - Run `node capture.cjs --controls --offline` after packaging to exercise touch and keyboard controls on the standalone document served by the same local server.
 - The renderer adjusts mesh detail, pixel density, reflection frequency, rain and shadow cost under sustained load. Physical phone performance has yet to be measured.
 
-The five playable checkpoints in Git are tagged `marsh`, `tide`, `resonance`, `undertow` and `fidelity`.
+The six playable checkpoints in Git are tagged `marsh`, `tide`, `resonance`, `undertow`, `fidelity` and `sound`.

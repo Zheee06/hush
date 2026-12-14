@@ -1,0 +1,408 @@
+[
+  {
+    "id": "calm",
+    "label": "Woman · Breathing, calm",
+    "seconds": 9,
+    "loop": true
+  },
+  {
+    "id": "strain",
+    "label": "Woman · Breathing, strained",
+    "seconds": 9,
+    "loop": true
+  },
+  {
+    "id": "panic",
+    "label": "Woman · Breathing, panic",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "heart",
+    "label": "Woman · Heartbeat",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "cloth",
+    "label": "Woman · Coat rustle",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "wood",
+    "label": "Woman · Steps on wood",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "mud",
+    "label": "Woman · Steps in mud",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "stone",
+    "label": "Woman · Steps on wet stone",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "metal",
+    "label": "Woman · Steps on metal grating",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "gravel",
+    "label": "Woman · Steps on gravel",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "shallow",
+    "label": "Woman · Steps in shallow water",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "wade",
+    "label": "Woman · Deep wading",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "splash",
+    "label": "Woman · Entry splash",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "effort",
+    "label": "Woman · Wordless climbing effort",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "land",
+    "label": "Woman · Landing thud",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "stroke",
+    "label": "Woman · Swimming strokes",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "boots",
+    "label": "Patrol · Heavy boots",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "radio",
+    "label": "Patrol · Indistinct radio chatter",
+    "seconds": 5,
+    "loop": false
+  },
+  {
+    "id": "whistle",
+    "label": "Patrol · Whistle",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "click",
+    "label": "Patrol · Flashlight clicks",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "shout",
+    "label": "Patrol · Wordless shouted alert",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "idle",
+    "label": "Vehicles · Truck idle",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "start",
+    "label": "Vehicles · Engine ignition",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "tyres",
+    "label": "Vehicles · Tyres on wet asphalt",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "servo",
+    "label": "Vehicles · Searchlight servo",
+    "seconds": 4,
+    "loop": true
+  },
+  {
+    "id": "brake",
+    "label": "Vehicles · Handbrake release",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "roll",
+    "label": "Vehicles · Unpowered downhill roll",
+    "seconds": 5,
+    "loop": false
+  },
+  {
+    "id": "crash",
+    "label": "Vehicles · Gate crash",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "pant",
+    "label": "Animals · Fox breathing",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "yip",
+    "label": "Animals · Pack yips",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "howl",
+    "label": "Animals · Distant howl",
+    "seconds": 4,
+    "loop": false
+  },
+  {
+    "id": "paws",
+    "label": "Animals · Paws in mud",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "snort",
+    "label": "Animals · Stag snort",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "hoof",
+    "label": "Animals · Hooves",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "bellow",
+    "label": "Animals · Stag bellow",
+    "seconds": 4,
+    "loop": false
+  },
+  {
+    "id": "call",
+    "label": "Animals · Listener underwater call",
+    "seconds": 6,
+    "loop": false
+  },
+  {
+    "id": "wings",
+    "label": "Animals · Startled wings, no calls",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "birds",
+    "label": "Animals · Secret birdsong",
+    "seconds": 12,
+    "loop": true
+  },
+  {
+    "id": "rain",
+    "label": "Coast and machinery · Fine rain",
+    "seconds": 12,
+    "loop": true
+  },
+  {
+    "id": "wind",
+    "label": "Coast and machinery · Offshore wind",
+    "seconds": 12,
+    "loop": true
+  },
+  {
+    "id": "reeds",
+    "label": "Coast and machinery · Reed movement",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "drip",
+    "label": "Coast and machinery · Water drips",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "machine",
+    "label": "Coast and machinery · Distant machinery",
+    "seconds": 12,
+    "loop": true
+  },
+  {
+    "id": "pump",
+    "label": "Coast and machinery · Pump surge",
+    "seconds": 4,
+    "loop": false
+  },
+  {
+    "id": "water",
+    "label": "Coast and machinery · Underwater room tone",
+    "seconds": 9,
+    "loop": true
+  },
+  {
+    "id": "fence",
+    "label": "Coast and machinery · Fence rattle",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "crate",
+    "label": "Coast and machinery · Crate scrape",
+    "seconds": 3,
+    "loop": true
+  },
+  {
+    "id": "rope",
+    "label": "Coast and machinery · Rope snap",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "bell",
+    "label": "Coast and machinery · Bell decay",
+    "seconds": 5,
+    "loop": false
+  },
+  {
+    "id": "throw",
+    "label": "Coast and machinery · Dart release",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "hit",
+    "label": "Coast and machinery · Dart on fitting",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "fork",
+    "label": "Coast and machinery · Fork strike and decay",
+    "seconds": 6,
+    "loop": false
+  },
+  {
+    "id": "crowd",
+    "label": "Coast and machinery · Crowd shuffle",
+    "seconds": 6,
+    "loop": true
+  },
+  {
+    "id": "shore",
+    "label": "Coast and machinery · Shore wash",
+    "seconds": 9,
+    "loop": true
+  },
+  {
+    "id": "gear",
+    "label": "Coast and machinery · Gear engagement",
+    "seconds": 2,
+    "loop": false
+  },
+  {
+    "id": "lever",
+    "label": "Coast and machinery · Lever strain",
+    "seconds": 3,
+    "loop": false
+  },
+  {
+    "id": "drone",
+    "label": "Broadcast and transitions · Low drone",
+    "seconds": 12,
+    "loop": true
+  },
+  {
+    "id": "pulse",
+    "label": "Broadcast and transitions · Pulse with six-second tail",
+    "seconds": 6,
+    "loop": false
+  },
+  {
+    "id": "sting",
+    "label": "Broadcast and transitions · Caught sting",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "rewind",
+    "label": "Broadcast and transitions · Rewind whoosh",
+    "seconds": 1,
+    "loop": false
+  },
+  {
+    "id": "swell",
+    "label": "Broadcast and transitions · Final swell",
+    "seconds": 6,
+    "loop": false
+  },
+  {
+    "id": "hush",
+    "label": "Hush motif · instrumental loop",
+    "seconds": 60
+  },
+  {
+    "id": "theme",
+    "label": "Woman’s theme · instrumental reprise",
+    "seconds": 60
+  },
+  {
+    "id": "pa1",
+    "label": "PA 1 · “Please keep to the painted line.”",
+    "text": "Please keep to the painted line."
+  },
+  {
+    "id": "pa2",
+    "label": "PA 2 · “The tide will wait for you.”",
+    "text": "The tide will wait for you."
+  },
+  {
+    "id": "pa3",
+    "label": "PA 3 · “Breathe when the water rises.”",
+    "text": "Breathe when the water rises."
+  },
+  {
+    "id": "pa4",
+    "label": "PA 4 · “There is room for everyone.”",
+    "text": "There is room for everyone."
+  },
+  {
+    "id": "pa5",
+    "label": "PA 5 · “Please return your shadow.”",
+    "text": "Please return your shadow."
+  },
+  {
+    "id": "pa6",
+    "label": "PA 6 · “You may open your eyes now.”",
+    "text": "You may open your eyes now."
+  }
+]

@@ -1,3 +1,4 @@
+import {sound} from './sound.js'
 import {station,lab} from './lab.js'
 import {action,yard} from './yard.js'
 import {town,decorate} from './town.js'
@@ -73,6 +74,7 @@ function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(!document.hidden){
   for(let rem=dt;rem>1e-6;rem-=1/60){tick(s,key,press,Math.min(rem,1/60));for(let k in press)delete press[k]}
+  sound(s)
   draw(dt)
  }
  requestAnimationFrame(loop)
