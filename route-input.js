@@ -1,3 +1,4 @@
+import {pumping} from './rules.js'
 // Scripted player shared by the rules test and the portrait browser test.
 export function controls(s,secret=false){
   let {x,t,flags:f}=s
@@ -7,7 +8,7 @@ export function controls(s,secret=false){
   if(x>259&&x<259.08&&(t*.83+267)%(2*Math.PI)<5.7)k.KeyD=false
   if(x>269&&x<269.03&&(t*.83+267)%(2*Math.PI)<4)k.KeyD=false
   k.KeyF ||= x>773&&x<778
-  if(x>790&&x<839.61&&t%6>3.7)k.KeyD=false
+  if(x>790&&x<839.61&&!pumping(t))k.KeyD=false
   if([840,873,888].some(a=>a>x&&a-x<1.2))k.Space=true
   for(let a of [81,374,853])if(secret&&Math.abs(x-a)<1){k.KeyE=true;k.KeyC=true}
   k.KeyF ||= x>355&&x<360||x>424&&x<429

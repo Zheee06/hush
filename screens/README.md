@@ -1,6 +1,8 @@
 # Portrait screenshots
 
-The [latest portrait frames](portrait/) show the timed fox encounter, road and yard vehicles, stepped ladder and lit pool exit in a 390 × 844 Chromium playthrough.
+The [clarity pass](clarity/) shows the one-line prompts and touch controls at 390 × 844. Compare [safe swimming](clarity/lab.jpg) with [the quiet interval](clarity/paused.jpg).
+
+The [earlier portrait frames](portrait/) show the timed fox encounter, road and yard vehicles, stepped ladder and lit pool exit in a 390 × 844 Chromium playthrough.
 
 The [pursuit frames](pursuit/) come from a scripted touch playthrough in Chromium at 390 × 844. They show the guard, birds, ridge, pack, fence climb and stag reveal.
 

@@ -8,7 +8,7 @@ three=Path('node_modules/three')
 modules={'three-core':module((three/'build/three.core.min.js').read_text()),
          'three':module((three/'build/three.module.min.js').read_text().replace('./three.core.min.js','three-core')),
          'three/examples/jsm/objects/Reflector.js':module((three/'examples/jsm/objects/Reflector.js').read_text())}
-for name in ['input','recordings','sound','materials','cast','coast','town','lab','yard','rules','main']:
+for name in ['input','guidance','recordings','sound','materials','cast','coast','town','lab','yard','rules','main']:
     js=Path(name+'.js').read_text()
     js=js.replace("from './","from 'hush/")
     if name=='cast':

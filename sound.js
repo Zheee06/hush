@@ -1,3 +1,4 @@
+import {pumpCycle,pumpSafe,pumping} from './rules.js'
 import {recording} from './recordings.js'
 // The simulation clock drives both bars of the 80 BPM broadcast cycle.
 const cache = new Map(), beds = new Map(), active = new Set(), spoken = new Set()
@@ -110,6 +111,7 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
   src.loopEnd=buffer.duration
   rate=track.rate
  }
+ if(id==='pump')rate=buffer.duration/pumpSafe
  src.playbackRate.value=rate
  let out=src
  if(/^pa\d$/.test(id)){
@@ -133,7 +135,7 @@ async function play(id,volume,pan=0,rate=1,bed=null,phase=0){
  src.onended=()=>{active.delete(src);src.disconnect();gain.disconnect()}
  const elapsed=Math.max(0,phase+ctx.currentTime-time)
  const offset=bed?(elapsed%period)*rate+(elapsed<period?0:loopStart):0
- src.start(0,offset)
+ src.start(0,id==='pump'?elapsed*rate:offset)
  active.add(src)
  // Keep a single step per contact even when a source take contains a tail.
  if(footfalls.has(id)){
@@ -246,9 +248,10 @@ export function sound(s){
  }
  if(start('fork')||s.march&&!p.march)play('fork',.35)
  if(hall&&beat(cycle))play('pulse',.66)
- if(s.lab&&beat(cycle))play('pump',.57,.12)
+ if(s.lab&&pumping(t)&&(!p.lab||p.black||beat(pumpCycle)))
+  play('pump',.57,.12,1,null,t%pumpCycle)
  if(water&&!p.swim)play('splash',.42)
- if(water&&(beat(12,4)||s.echo>0&&!p.echo))play('call',.3,-.5)
+ if(water&&!(f.listenerCatches>=2)&&(beat(12,4)||s.echo>0&&!p.echo))play('call',.3,-.5)
  if(mode==='climb'&&p.mode!=='climb'){
   play('effort',.39);if(x<200)play('fence',.37)
  }

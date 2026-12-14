@@ -1,10 +1,15 @@
 import * as T from 'three'
 import {actor} from './cast.js'
-import {stones} from './rules.js'
+import {stones,pumpSafe,pumpCycle,pumping} from './rules.js'
 import {scene,put,mesh,glow,shaft,block,line,flush,rand} from './coast.js'
 const {sin,cos,abs}=Math
 const silver=new T.MeshStandardMaterial({color:0x99b7c7,metalness:.47,roughness:.42})
 const lamps=[],fans=[],steam=[]
+const bezel=new T.MeshStandardMaterial({color:0x10232e,metalness:.6,roughness:.4})
+const lit=new T.MeshBasicMaterial({color:0x91ffea})
+const casing=new T.CircleGeometry(.92,32),rim=new T.TorusGeometry(.9,.07,6,32)
+const blade=new T.BoxGeometry(.23,.7,.08)
+const axle=new T.SphereGeometry(.19,12,6)
 export function station(o,x){
  if(x<760||x>=854)return false
  block(x,5,-10,20,19,1,0x14242d)
@@ -18,11 +23,19 @@ export function station(o,x){
    line(a,i,-7,a+6.68,i,-7,.32)
    block(a,i,-7,.41,.95,.95)
   }
-  let fan=put(new T.Group(),a,5.7,-3.72,o)
-  for(let i=0;i<6;i++)mesh(new T.BoxGeometry(.12,1.86,.14),silver,0,0,0,fan).rotation.z=i*Math.PI/6
-  mesh(new T.TorusGeometry(1,.09,6,28),silver,0,0,0,fan)
+  // Keep the working face above the water, visible both side-on and
+  // looking along the channel. The asymmetric blade makes rotation legible.
+  const housing=put(new T.Group(),a,2.24,-3.38,o)
+  mesh(casing,bezel,0,0,0,housing)
+  mesh(rim,lit,0,0,.1,housing)
+  const fan=put(new T.Group(),0,0,.12,housing)
+  for(let i=0;i<5;i++){
+   const theta=i*Math.PI*2/5
+   mesh(blade,i?silver:lit,-.48*sin(theta),.48*cos(theta),0,fan).rotation.z=theta+.24
+  }
+  mesh(axle,silver,0,0,.06,fan)
   fans.push(fan)
-  lamps.push(glow(a,3.97,-3.73,2.7,1,.66,o))
+  lamps.push(glow(0,0,.2,2.8,2.8,.5,housing,0x66ffde))
   shaft(a,8,-3,-2,-9,3,1.77,o).material.uniforms.strength.value=.38
   for(let i=0;i<4;i++)steam.push([a,glow(a,0,-2,2.76,1.56,.64,o),rand()])
  }
@@ -88,7 +101,7 @@ const birds=Array.from({length:17},(_,i)=>{
  return {a,wings}
 })
 export function lab(s){
- const {x,t,flags:f}=s,roar=t%6<3.74
+ const {x,t,flags:f}=s,roar=pumping(t),clear=f.listenerCatches>=2
  for(let [i,g] of gems.entries()){
   g.visible=!f[stones[i]]&&abs(x-stones[i])<15
   g.position.y=.22+.056*sin(t*2);g.rotation.y=t
@@ -96,15 +109,21 @@ export function lab(s){
  exit.visible=x>760&&x<854
  wheel.rotation.z=f.gear?t*2:0
  if(x>746&&x<857){
-  for(let a of lamps)a.material.opacity=roar?.7:.12+.1*sin(t*12)
-  for(let a of fans)a.rotation.z=Math.min(3.74,t%6)*Math.PI*9/3.74
+  lit.color.setHex(roar||clear?0x91ffea:0x354c59)
+  const phase=Math.min(1,t%pumpCycle/pumpSafe)
+  const turn=T.MathUtils.smoothstep(x,783,791)*(1-T.MathUtils.smoothstep(x,834,841))
+  for(const lamp of lamps)lamp.material.opacity=roar||clear?.58:0
+  for(const fan of fans){
+   fan.parent.rotation.y=-.12-1.08*turn
+   fan.rotation.z=phase*12*Math.PI
+  }
   for(let [a,g,u] of steam){
    g.position.y=((t+u)%1)*3
    g.position.x=a+sin(u*88+t)*.49
    g.material.opacity=roar?.49*(1-(t+u)%1):.014
   }
  }
- eel.visible=x>770&&x<849
+ eel.visible=!clear&&x>770&&x<849
  if(eel.visible){
   const surface=T.MathUtils.smoothstep(x,775,783)*(1-T.MathUtils.smoothstep(x,837,843))
   eel.position.set(x-1.13+(s.echo||0)*2.1+sin(t*.77)*.24,.25-(1-surface)*2.2,-1.34)

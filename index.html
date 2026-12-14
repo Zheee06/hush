@@ -8,15 +8,22 @@ nav{position:fixed;inset:0;z-index:2;pointer-events:none;--d:min(14vw,10vh,70px)
 @media (any-pointer:coarse){nav{display:block}}
 button,#pad,#knob{pointer-events:auto;position:absolute;border-radius:100%;background:#0f222922;border:1px solid #deffff55;width:var(--d);height:var(--d);bottom:calc(var(--y)*var(--d) + env(safe-area-inset-bottom));right:calc(var(--x)*var(--d));padding:0}
 nav.run #pad::after{content:'››';position:absolute;right:6%;top:24%;color:#ffe1a4;font:bold calc(var(--d)*.7)/1 system-ui;text-shadow:0 0 9px #ffba49}
-nav.run #pad,nav.quiet [data-k=KeyC],nav.climb [data-k=Space]{border-color:#ffc466;box-shadow:0 0 20px #ffb34e99}
-button:active,.down{background:#dcffff44;border-color:white}
 svg{width:53%;stroke:#eeffffbd;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.5;vertical-align:middle}
 #pad{left:7%;--y:.78;width:calc(var(--d)*1.85);height:calc(var(--d)*1.85);pointer-events:none}
-#knob{left:23%;top:23%;background:#d5ffff1c;pointer-events:none}
+#knob{left:23%;top:23%;pointer-events:none}
 #begin{position:fixed;inset:0;z-index:3;width:100%;height:100%;border:0;border-radius:0;background:linear-gradient(#04142122,#04142111 50%,#03101cec);color:#f1f8fa;font:500 15px system-ui;letter-spacing:.11em;padding-top:56vh}
 #begin:disabled{color:#b6d0de}
 body:has(#begin) nav{visibility:hidden}
+button{-webkit-appearance:none;appearance:none;-webkit-touch-callout:none}
+nav button,#pad,#knob{border-radius:50%;background-color:transparent;background-image:radial-gradient(circle,#14252fc9 56%,#132832c9 70%,transparent 71%);overflow:hidden;clip-path:circle(50%);box-sizing:border-box}
+#knob{background:radial-gradient(circle,#cae7ef47 50%,#b5d9e845 68%,transparent 70%)}
+nav button{display:grid;place-items:center;outline:none}
+nav button:active,nav button:focus-visible,nav button.down{background:#43606e;border-color:#e9ffff}
+nav svg{display:block;pointer-events:none;background:transparent;width:54%;height:54%;fill:none}
+nav.run #pad,nav.quiet [data-k=KeyC],nav.climb [data-k=Space],nav[data-fork] [data-k=KeyE]{border-color:#ffc466;box-shadow:inset 0 0 14px #ffb34e88}
+#cue{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8vh);left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;color:#f1f8fa;background:linear-gradient(90deg,transparent,#061825ca 11%,#061825ca 89%,transparent);padding:11px 9vw;text-shadow:0 1px 4px #01131e;font:500 min(4vw,17px)/1.4 system-ui;letter-spacing:.015em}
+#cue.goal{font:italic min(4.2vw,19px)/1.35 Georgia,serif;color:#fff2d7}
 </style>
-<button id=begin disabled>…</button><div id=veil></div><nav><div id=pad><div id=knob></div></div></nav>
+<button id=begin disabled>…</button><div id=veil></div><div id=cue role=status hidden></div><nav><div id=pad><div id=knob></div></div></nav>
 <script type=importmap>{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script type=module src="main.js"></script></html>

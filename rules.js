@@ -1,6 +1,9 @@
 export const end=990,checks=[0,79,133,191,233,255,280,303,326,366,394,418,433,477,504,539,564,588,640,664,712,768,792,812,843,886],targets=[[238,"bell",2.42,-1],[307,"lamp",3.53,-1.8],[360,"tag",2.91,.34],[429,"rope",3.48,0],[778,"gear",2.3,-.4]]
 export const hurdles=[28,49,63,158,178]
 export const stones=[81,374,853]
+// Preserve the quiet interval while extending each safe surge by two seconds.
+export const pumpCycle=8,pumpSafe=5.74
+export const pumping=t=>t%pumpCycle<pumpSafe
 export const covers=[678,695,712,729,746,763]
 export function initial(x=0){
  return {x,t:0,cp:x,v:0,y:0,dy:0,step:0,effort:0,face:1,started:false,ridgeTime:0,alert:0,lead:2.35,failures:0,chasing:false,pressure:0,climb:0,black:0,flags:{},mode:''}
@@ -74,14 +77,20 @@ export function tick(s,k,p,d){
  for(let a of stones)if(near(a,1.61)&&low&&use)f[a]=true
  s.lab=x>768&&x<851
  s.swim=x>780&&x<840&&!s.climb
- s.roar=(s.t%6)<3.74
+ s.roar=pumping(s.t)
  if(!f.gear)limit=Math.min(limit,778)
  if(s.swim){
   mode='swim';v=dir*2.42
-  if(x>792){
-   s.echo=Math.max(0,(s.echo||0)+d*(!s.roar&&v?1:-1.25))
-   if(s.echo>.44)fail()
-  }
+  // Holding right against the last rung makes no splashes. Count losses
+  // across the whole pool, even when a different checkpoint takes over.
+  const moving=v>0?x<839.61:v<0&&x>s.cp
+  if(x>792&&(f.listenerCatches||0)<2){
+   s.echo=Math.max(0,(s.echo||0)+d*(!s.roar&&moving?1:-1.25))
+   if(s.echo>.44){
+    f.listenerCatches=(f.listenerCatches||0)+1
+    fail()
+   }
+  }else s.echo=0
  }
  if(x>=820&&x<840){wall=840;height=2.79}
  if(x>855&&x<873){wall=873;height=3.15}
@@ -119,9 +128,11 @@ export function tick(s,k,p,d){
    v=-Math.min((x-s.back)/d,17);s.stun=Math.max(0,s.stun-d);mode='stumble'
   }
  }
- if(near(500)&&use)f.fork=true
+ if(x>=498&&x<=501&&(use||p.forkTap))f.fork=true
+ if(f.fork&&p.forkTap&&x<636)f.conducting=true
+ if(x>=636)f.conducting=false
  if(!f.fork)limit=Math.min(limit,501)
- s.march=f.fork&&use&&x<660
+ s.march=f.fork&&(use||f.conducting&&x<636)&&x<660
  if(s.march){mode='march';v=dir*1.64}
  if((near(526,5)||near(553,5))&&!s.march)fail()
  if(!f.lever){

@@ -1,3 +1,4 @@
+import {guidance} from './guidance.js'
 import {sound,prepareIntro,beginAudio} from './sound.js'
 import {station,lab} from './lab.js'
 import {action,yard} from './yard.js'
@@ -5,7 +6,7 @@ import {town,decorate} from './town.js'
 import * as T from 'three'
 import {actor,pose} from './cast.js'
 import {view,scene,block,line,mesh,gate,put,flush,glow,shaft,terrain,rand} from './coast.js'
-import {key,press} from './input.js'
+import {key,press,showFork} from './input.js'
 import {initial,tick,end,hurdles,covers} from './rules.js'
 const begin=document.getElementById('begin')
 const capture=location.search==='?capture'
@@ -137,6 +138,7 @@ function draw(dt,snap=false){
  pursuit()
  town(s,hero,dogs);action(s);lab(s)
  fx(dt);view(s,dt,snap)
+ showFork(x>=498&&x<636&&!s.climb)
  const struggling=s.failures>=2
  const hint=x>=85&&s.ridgeTime<8.4?'quiet':s.ridgeTime>=8.4&&s.ridgeTime<11.6?'run':struggling&&x>181&&x<190?'climb':''
  if(buttons.className!==hint)buttons.className=hint
@@ -148,6 +150,7 @@ function loop(now){
  let dt=Math.min(.1,(now-last)/1000);last=now
  if(!document.hidden){
   for(let rem=dt;rem>1e-6;rem-=1/60){tick(s,key,press,Math.min(rem,1/60));for(let k in press)delete press[k]}
+  guidance(s)
   sound(s)
   draw(dt)
  }

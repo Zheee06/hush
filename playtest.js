@@ -66,15 +66,42 @@ pack.failures=2
 advance(pack,4,run)
 assert.equal(pack.chaserSpeed,3.63*.8)
 console.log('Safe reveal, automatic vaults, climb, two-failure assist and checkpoint reset passed')
-let danger=initial(812)
+let danger=initial(792)
 danger.flags={gear:true,tag:true,breach:true,hoist:true,rope:true,brake:true,crash:true,fork:true,lever:true}
-danger.t=4
+danger.t=3.74
+advance(danger,2,run)
+assert.ok(!danger.black,'two extra safe seconds')
+danger.t=6
 advance(danger,.5,{KeyD:true})
 assert.ok(danger.black)
 advance(danger,1.1)
-assert.equal(danger.x,812)
+assert.equal(danger.x,792)
 assert.equal(danger.echo||0,0)
 assert.ok(danger.flags.gear)
+assert.equal(danger.flags.listenerCatches,1)
+for(let i=0;i<1000&&danger.x<812;i++){
+ tick(danger,controls(danger),{},1/60)
+ assert.equal(danger.black,0)
+}
+assert.equal(danger.cp,812)
+assert.equal(danger.failures,0)
+danger.t=22
+advance(danger,.5,run)
+assert.ok(danger.black)
+advance(danger,1.1)
+assert.equal(danger.flags.listenerCatches,2)
+assert.equal(danger.x,812)
+for(let i=0;i<900;i++){
+ tick(danger,{KeyD:true,Space:danger.x>839},{},1/60)
+ assert.ok(!danger.black,'Listener must disengage after the second catch')
+}
+assert.ok(danger.x>843)
+const rung=initial(812)
+rung.flags={...danger.flags,listenerCatches:0}
+rung.x=839.61;rung.t=6
+advance(rung,1.5,run)
+assert.ok(!rung.black)
+console.log('Extended pump window, two-catch release and stationary ladder passed')
 const hall=initial(664)
 hall.flags=danger.flags
 for(let a of [688,702]){

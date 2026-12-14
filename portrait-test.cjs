@@ -5,10 +5,10 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const out=process.argv[2]||'/tmp/hush-portrait'
 fs.mkdirSync(out,{recursive:true})
-const stops={opening:0,warning:6,guard:15,lift:18.4,birds:21.4,vault:28,search:73,ridge:88,quiet:93,
- pack:96,descent:102,chase:172,fence:188,climb:189.6,road:221,patrol:234,sweep:262,van:267,watch:288,truck3:311,
- silhouette:337,approach:344,stag:358,charge:387,crate:408,truck:447,rolling:452,gate:468,
- crowd:524,lever:577,ramp:629.12,ladder:632,top:634.5,hall:678,enter:781,lab:797,channel:812,goal:831,exit:839,rope:872,observatory:903,beach:964,end:990}
+const stops={opening:0,marsh:4,warning:6,guard:15,lift:18.4,birds:21.4,vault:28,search:73,crouch:84,ridge:88,quiet:93,
+ pack:96,descent:102,chase:172,fence:188,climb:189.6,roadblock:204,road:221,patrol:234,sweep:262,van:267,watch:288,truck3:311,
+ farm:334,silhouette:337,approach:344,stag:358,charge:387,crate:408,truck:447,rolling:452,gate:468,
+ town:484,fork:500,crowd:524,lever:577,ramp:629.12,ladder:632,top:634.5,pulse:669,hall:678,facility:768,enter:781,lab:797,paused:802,channel:812,goal:831,exit:839,hill:854,rope:872,observatory:903,beach:964,end:990}
 ;(async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--enable-unsafe-swiftshader']})
  try{
@@ -38,17 +38,29 @@ const stops={opening:0,warning:6,guard:15,lift:18.4,birds:21.4,vault:28,search:7
      }
     }
     let swimming=0
+    const labels=new Set()
+    const card=document.getElementById('cue')
     window.toMark=at=>{
      while(s.x<at){
-      fingersTo(controls(s))
+      const keys=controls(s)
+      // Use one brief tap instead of holding the fork through the whole town.
+      if(s.x>=499&&s.x<636)keys.KeyE=!s.flags.fork
+      fingersTo(keys)
       tick(s,key,press,1/60)
+      guidance(s)
+      showFork(s.x>=498&&s.x<636&&!s.climb)
+      if(!card.hidden)labels.add(card.textContent)
       if(s.swim)swimming+=1/60
       for(const k in press)delete press[k]
       if(s.black||s.t>550)throw Error('Failed at '+s.x+' time '+s.t)
      }
      draw(1/60,true)
+     if(!card.hidden){
+      const bounds=card.getBoundingClientRect()
+      if(bounds.width>innerWidth||bounds.height>60)throw Error('Card overflow '+card.textContent)
+     }
      const project=(o,h)=>o.position.clone().add(new T.Vector3(0,h,0)).project(camera)
-     return {x:s.x,t:s.t,swimming,hint:buttons.className,heroHeight:(project(hero,1.76).y-project(hero,0).y)/2,
+     return {x:s.x,t:s.t,swimming,labels:[...labels],caption:card.hidden?null:card.textContent,roar:s.roar,hint:buttons.className,heroHeight:(project(hero,1.76).y-project(hero,0).y)/2,
       heroX:project(hero,1).x,guardX:project(guard,1).x,foxX:project(dogs[0],.65).x,mode:s.mode}
     }`
    await route.fulfill({response:res,body})
@@ -62,16 +74,27 @@ const stops={opening:0,warning:6,guard:15,lift:18.4,birds:21.4,vault:28,search:7
    assert.ok(Math.abs(r.heroX)<.85,name+' hero outside safe frame')
    if(name==='end'){
     console.log('Time in water',r.swimming.toFixed(1))
+    assert.equal(r.labels.filter(label=>label.includes(' — ')).length,6)
+    for(const tip of ['Crouch to stay quiet','Hide from the light','Tap the fork to walk in step','Move between the pulses','Swim only while the pumps roar','Find the warm light'])assert.ok(r.labels.includes(tip),tip)
     assert.ok(r.swimming>0&&r.swimming<60)
     assert.ok(r.t>=360&&r.t<=420)
    }
+   if(name==='paused')assert.equal(r.roar,false)
+   if(name==='lab')assert.equal(r.roar,true)
    if(name==='quiet')assert.equal(r.hint,'quiet')
    if(name==='pack')assert.equal(r.hint,'run')
    if(name==='guard')assert.ok(r.guardX>-.98&&r.guardX<r.heroX,name)
    if(name==='chase')assert.ok(r.foxX>-.98&&r.foxX<r.heroX,name)
    await page.screenshot({path:out+'/'+name+'.jpg',quality:94})
-   console.log(name,r.x.toFixed(1),r.t.toFixed(1),Math.round(100*r.heroHeight)+'%',r.mode)
+   console.log(name,r.x.toFixed(1),r.t.toFixed(1),Math.round(100*r.heroHeight)+'%',r.mode,r.caption||'')
   }
+  // Same origin, fresh module state. Area cards return but no first-time tip does.
+  await page.reload()
+  await page.waitForFunction(()=>window.toMark!==undefined,null,{timeout:40000})
+  const replay=await page.evaluate(()=>window.toMark(990))
+  assert.equal(replay.labels.filter(label=>label.includes(' — ')).length,6)
+  assert.equal(replay.labels.length,12)
+  console.log('Replay retained all six area cards and skipped all six first-time tips')
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
