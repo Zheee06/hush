@@ -6,7 +6,9 @@ A woman in an ochre coat reaches a town that keeps time with the tide. A Three.j
 
 ## Play
 
-Use a current WebGL2 browser with gzip DecompressionStream support. Run `npm ci`, then `python -m http.server 4173` and open http://localhost:4173. To make a portable build after installing dependencies, run `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures the three coastal paintings and all 69 MP3 recordings. No external assets are required.
+Use a current WebGL2 browser with gzip DecompressionStream support. Serve the repository root directly. The game loads Three.js 0.180.0 and its Reflector module from jsDelivr. All game assets and recordings use relative paths. For GitHub Pages, select **Deploy from a branch**, **main**, and **/ (root)**. No build step is needed.
+
+To play locally, run `python -m http.server 4173` and open http://localhost:4173. To make an optional offline copy, run `npm ci` followed by `python standalone.py` and open **Hush.html**. It contains Three.js, the models, all eight surface textures, the three coastal paintings and all 69 MP3 recordings. No external assets are required.
 
 Start by moving right. The pursuit starts with your first step. A caught character returns to the last checkpoint in about a second. Checkpoints last for this play session. Your first key press or touch enables sound.
 
